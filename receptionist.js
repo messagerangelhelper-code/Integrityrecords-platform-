@@ -395,7 +395,7 @@
     strong.appendChild(el("span", null, "Cow"));
     strong.appendChild(document.createTextNode(" assistant"));
     title.appendChild(strong);
-    title.appendChild(el("small", null, "Answers about our apps · or call (945) 212-6167"));
+    title.appendChild(el("small", null, "Answers about our apps · or call (945) 777-5177"));
     var x = el("button", "ccr-x", "×");
     x.type = "button";
     x.setAttribute("aria-label", "Close chat");
@@ -561,9 +561,9 @@
     line.className = "cc-phone";
     line.style.cssText = "margin-top:6px;font-size:14px;";
     var a = document.createElement("a");
-    a.href = "tel:+19452126167";
+    a.href = "tel:+19457775177";
     a.style.color = "inherit";
-    a.textContent = "\ud83d\udcde Call or leave a message: (945) 212-6167";
+    a.textContent = "\ud83d\udcde Call or leave a message: (945) 777-5177";
     line.appendChild(a);
     footer.appendChild(line);
   }
