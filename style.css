@@ -389,6 +389,6 @@ nav .links a.active { color: var(--gold); font-weight: 600; }
 }
 
 /* CashCow logo */
-nav .brand { display: inline-flex; align-items: center; gap: 10px; }
-nav .brand img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+nav .brand { display: inline-flex; align-items: center; }
+nav .brand img { width: 40px; height: 40px; border-radius: 50%; flex: none; margin-right: 10px; }
 .hero-logo { display: block; width: 260px; max-width: 70%; height: auto; margin: 0 auto 18px; border-radius: 50%; }
