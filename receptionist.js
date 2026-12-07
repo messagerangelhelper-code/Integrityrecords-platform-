@@ -244,7 +244,7 @@
   // Business leads answer four quick questions first, so the team knows who to call back first.
   function build() {
     var screen = {};
-    bot("CashCow builds custom apps, and any of our apps can be rebranded for your business with your name, colors and features. You can also buy an app outright. A few quick questions so we can help you faster. What are you looking for?");
+    bot("CashCow builds custom apps, and most of our apps can be rebranded for your business with your name, colors and features. You can also buy an app outright. A few quick questions so we can help you faster. What are you looking for?");
     choices([
       ["Rebrand one of your apps for my business", function () { screen.need = "rebrand"; askWho(); }],
       ["A new custom app", function () { screen.need = "custom"; askWho(); }],
