@@ -1,5 +1,5 @@
 /* CashCow chat receptionist: a free, scripted helper for cashcowai.online.
-   It answers common questions about the apps, prices, All Access and hiring,
+   It answers common questions about the apps, Fit-Rend-Base, prices, All Access and hiring,
    and sends leads to your Gmail through the CashCow server (/api/leads).
    Add it to a page with:  <script src="receptionist.js" defer></script>
 
@@ -37,7 +37,42 @@
     ["Caring for a parent or loved one", "caregiver"],
     ["Fixing something at home", "fixit"],
     ["Shopping at different stores", "shopping"],
+    ["Putting my own app online", "fitrendbase"],
   ];
+
+  // ---- Fit-Rend-Base (fitrendbase.com) ----
+  // Facts come from the Fit-Rend-Base site itself. If its plans or prices change, update them here too.
+  var FRB = "https://fitrendbase.com";
+  var FRB_FACTS = {
+    about: "Fit-Rend-Base is hosting with a database included, made by CashCow. Your code, deploys and database are in one place, like GitHub, Render and Supabase together. It's built for people who make apps, including apps built with AI.",
+    rooms: "It works in three rooms:\n\n• Fit stores your code. Upload your files, every change is saved, and you can go back or download a zip.\n• Rend puts it online. Deploy with one tap and get a share link and QR code, with rollback if needed.\n• Base keeps your data. Each project gets its own Postgres database with a ready REST API.\n\nEvery room has its own clearance level, and sign-in uses 2 steps.",
+    plans: "Fit-Rend-Base plans:\n\n• Free: $0, no card. 1 code space (25 MB), 1 database (30 MB), 1 how-to guide.\n• Starter: $19/month. 1 app online, 1 person, 3 how-to guides.\n• Pro: $49/month. Up to 5 apps, 5 people, contacts and email campaigns, 25 how-to guides.\n• Business: $99/month. Unlimited apps, 20 people, LeadReplyRadar, unlimited how-to guides, priority help.\n• Own Server License: $299 one time. Run it on your own AWS server, with no monthly fee.\n\nPaid plans use secure Stripe checkout and you can cancel any time.",
+    free: "The Free plan needs no card: 1 code space (25 MB), 1 database (30 MB) and 1 how-to guide. Sign up with your email on the Fit-Rend-Base plans page. When your app is ready, upgrade by paying with the same email.",
+    data: "Your code, sites and databases are kept on Fit-Rend-Base's server at Amazon Web Services (AWS) in the United States. Only you and the people you invite can see them. Everything goes over https, every database and code file is backed up daily (the last 7 days are kept), and you can download your code as a zip any time. Stripe handles payments, so card numbers are never seen.",
+    cancel: "You can cancel a paid plan any time. It keeps working until the end of the month you already paid for, and you won't be charged again. Partial months aren't refunded, but a double charge or a charge after you cancelled is refunded in full if you email within 30 days.",
+    affiliates: "Fit-Rend-Base has an affiliate program: share it with people who build apps and earn a commission when they buy a plan.",
+  };
+
+  function frb(topic) {
+    var more = [
+      ["Plans & prices", function () { frb("plans"); }],
+      ["The free plan", function () { frb("free"); }],
+      ["How it works", function () { frb("rooms"); }],
+      ["Where my data is kept", function () { frb("data"); }],
+      ["Cancelling & refunds", function () { frb("cancel"); }],
+      ["Affiliate program", function () { frb("affiliates"); }],
+      ["Something else", start],
+    ];
+    var t = topic || "about";
+    var parts = [FRB_FACTS[t] + "\n\n"];
+    if (t === "plans" || t === "free") parts.push(link("See the plans and start free", FRB + "/#plans", true));
+    else if (t === "affiliates") parts.push(link("Fit-Rend-Base affiliate program", FRB + "/affiliates", true));
+    else if (t === "cancel") parts.push(link("Fit-Rend-Base refund policy", FRB + "/refunds", true));
+    else if (t === "data") parts.push(link("Fit-Rend-Base privacy policy", FRB + "/privacy", true));
+    else parts.push(link("Open Fit-Rend-Base", FRB, true));
+    bot(parts);
+    choices(more.filter(function (c) { return c[0] !== { plans: "Plans & prices", free: "The free plan", rooms: "How it works", data: "Where my data is kept", cancel: "Cancelling & refunds", affiliates: "Affiliate program" }[t]; }));
+  }
 
   var HELP = {
     signin: "Every CashCow app uses the same free CashCow account. On the app's sign-in card, tap \"Forgot your password?\" and we'll email you a link. Check your spam folder if it doesn't arrive in a few minutes.",
@@ -50,6 +85,8 @@
   var ROUTES = [
     [/\b(suicid\w*|kill (my ?self|myself)|self[- ]?harm|want to die)\b/i, "crisis"],
     [/\b(chest pain|can'?t breathe|overdos\w*|emergency|heart attack|stroke)\b/i, "emergency"],
+    [/fit[- ]?rend[- ]?base|fitrendbase/i, "frb"],
+    [/\b(host(ing)?|deploy\w*|vibe[- ]?cod\w*|put (my|an?) (app|site|website|code) online|database|postgres|supabase|render\.com|github)\b/i, "frb"],
     [/\b(scam\w*|fraud\w*|phish\w*|hack\w*|suspicious|weird (text|call|email|message)|gift cards?|wire (money|transfer)|is (this|it) (real|legit))\b|asking (me )?for (money|my)|\b(text|email|call|message|link|site|website)\b[^.?!]{0,25}\b(real|legit|fake)\b/i, "app:scamshield"],
     [/\b(caregiv\w*|caring for|care ?circle|aging parents?|elderly|my (mom|dad|mother|father|grandma|grandpa|parents?)|medicine list|medication list|doctor appointments?)\b/i, "app:caregiver"],
     [/\b(bill|bills|due date|payments?)\b/i, "app:billpilot"],
@@ -160,6 +197,7 @@
     bot("Hi! I'm the CashCow assistant. CashCow makes simple apps for everyday problems. What can I help you with?");
     choices([
       ["Find the right app", findApp],
+      ["Fit-Rend-Base hosting", function () { frb(); }],
       ["Prices & Premium", prices],
       ["CashCow All Access", allAccess],
       ["Build an app for my business", build],
@@ -179,6 +217,7 @@
   }
 
   function showApp(id) {
+    if (id === "fitrendbase") return frb();
     var a = APPS[id];
     bot([a.name + " " + a.line + " ", link("See " + a.name, a.page)]);
     moreHelp();
@@ -188,9 +227,10 @@
     bot("Most features in every CashCow app are free. Premium adds extras, bought inside each app:\n\n" +
       "• MyBillPilot from $4.99/month\n• My Health Check Scan from $2.99/month\n• My Home Kitchen Remedies from $1.99/month\n" +
       "• My Letter Helper from $1.99/month\n• My Recall Check from $1.99/month\n• My Caregiver Circle from $2.99/month\n• My Fix-It Helper from $1.99/month\n• My Shopping Helper from $1.99/month\n" +
-      "• ScamShield Premium (includes unlimited Email Guard checks) $29/month\n\n" +
+      "• ScamShield Premium (includes unlimited Email Guard checks) $29/month\n" +
+      "• Fit-Rend-Base hosting: free plan, or from $19/month\n\n" +
       "Yearly and one-time lifetime plans save more.");
-    choices([["Tell me about All Access", allAccess], ["Something else", start]]);
+    choices([["Tell me about All Access", allAccess], ["Fit-Rend-Base plans", function () { frb("plans"); }], ["Something else", start]]);
   }
 
   function allAccess() {
@@ -362,6 +402,15 @@
       bot(["This sounds like an emergency. Please call ", link("911", "tel:911"), " now."], true);
       return;
     }
+    if (route === "frb") {
+      if (/\b(price|prices|pricing|cost|how much|plans?|starter|pro|business|license)\b/i.test(text)) return frb("plans");
+      if (/\bfree\b/i.test(text)) return frb("free");
+      if (/\b(cancel\w*|refund\w*)\b/i.test(text)) return frb("cancel");
+      if (/\b(data|privacy|private|secure|safe|backup\w*|where)\b/i.test(text)) return frb("data");
+      if (/\b(affiliate\w*|commission|refer\w*|earn)\b/i.test(text)) return frb("affiliates");
+      if (/\b(how|rooms?|works?|working)\b/i.test(text)) return frb("rooms");
+      return frb();
+    }
     if (route.indexOf("app:") === 0) return showApp(route.slice(4));
     if (route.indexOf("help:") === 0) {
       var k = route.slice(5);
@@ -473,6 +522,7 @@
       ["My Caregiver Circle", "https://my-caregiver-circle.onrender.com", "A shared care plan, one-tap check-ins and refill reminders", "family care parent mom dad elderly medicine appointment check-in caregiver"],
       ["My Fix-It Helper", "https://my-fix-it-helper.onrender.com", "Step-by-step home and car repairs", "fix repair home house car toilet leak tools diy"],
       ["My Shopping Helper", "https://my-shopping-helper.onrender.com", "One search across Walmart, Amazon, Target, H-E-B and more", "shopping store price grocery walmart amazon list"],
+      ["Fit-Rend-Base", "https://fitrendbase.com", "Hosting with a database included. Start free, no card", "host hosting deploy website app online code database postgres server vibe coded github render supabase fit rend base"],
       ["LeadReplyRadar", "https://leadreplyradar.onrender.com", "Rings when an important email lands, so you reply first (14-day free trial)", "email inbox lead reply leads sales alert gmail outlook urgent hot radar"],
       ["CashCow All Access", "cart.html", "Premium in every CashCow app, one price (coming soon)", "premium all access membership price subscription"],
       ["Encompass", "encompass.html", "Rideshare built on trust (in development)", "ride rideshare driver taxi"],
