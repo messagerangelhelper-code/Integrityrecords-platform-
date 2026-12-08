@@ -1,0 +1,25 @@
+# Search engines and AI search tools (ChatGPT, Claude, Perplexity, Copilot, Gemini) are welcome.
+User-agent: *
+Allow: /
+Disallow: /cart.html
+Disallow: /success.html
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /cart.html
+Disallow: /success.html
+
+Sitemap: https://cashcowai.online/sitemap.xml

@@ -1,0 +1,68 @@
+# CashCow
+
+> CashCow builds simple apps for everyday problems: scam checks, bills, food labels, kitchen remedies, letters, vehicle recalls, family caregiving, home fixes and shopping. Plus app hosting (Fit-Rend-Base) and custom development.
+
+CashCow is a small software company in Texas, USA. Website: https://cashcowai.online. Contact: hello@cashcowai.online.
+
+## Apps (prices in US dollars)
+
+- [ScamShield](https://cashcowai.online/scamshield.html): Checks messages, links, phone numbers and photos for scams in seconds, saves the evidence and helps you report it. Built for everyday people and seniors. Includes Email Guard: forward an email and get a scam check back. Free tier available (3 email checks a month). Premium unlocks unlimited checks for $29/month or $249/year.
+- [ScamGuard Global](https://cashcowai.online/scamguard.html): The same scam protection as ScamShield, in a bold white, red and blue look. Free tier available. Premium unlocks unlimited checks for $29/month or $249/year.
+- [MyBillPilot](https://cashcowai.online/mybillpilot.html): Every bill in one place, a reminder when it is due, and a scam check before you pay. Plus kids' allowances. Free for up to 5 bills and 1 child. Premium removes the limits for $4.99/month or $49/year.
+- [My Health Check Scan](https://cashcowai.online/myhealthcheckscan.html): Scan a food barcode to see banned ingredients, allergens and healthier options, with official sources. Scanning, banned-ingredient flags, allergens and nutrition are free. Premium adds healthier options, comparisons, your avoid list and full scan history for $2.99/month, $19.99/year or $39.99 once.
+- [My Home Kitchen Remedies](https://cashcowai.online/myhomekitchenremedies.html): Simple remedies from your own kitchen, each with an honest evidence rating, safety checks and official sources. Every remedy and its safety information is free. Premium adds My Remedies, My Kitchen and the shopping list for $1.99/month, $14.99/year or $29.99 once.
+- [My Letter Helper](https://cashcowai.online/myletterhelper.html): Ready-to-send letters for billing disputes, refunds, cancellations, debt collectors and landlords. Fill in the blanks, then print or email. Every letter is free to fill in, print, email and copy. Premium adds My Letters, sent dates and follow-up reminders for $1.99/month, $14.99/year or $29.99 once.
+- [My Recall Check](https://cashcowai.online/myrecallcheck.html): Free vehicle safety recall checks by VIN or by year, make and model, using official NHTSA data. Saved vehicles are re-checked automatically. Recall lookups, safety warnings and one vehicle in My Garage are free. Premium keeps up to 10 vehicles in My Garage, all checked automatically, for $1.99/month, $14.99/year or $29.99 once.
+- [My Caregiver Circle](https://cashcowai.online/mycaregivercircle.html): One shared plan for the family caring for a loved one: appointments, the medicine list, shared to-dos and an emergency care card. Free: one circle shared by 2 people. Premium raises it to up to 10 people per circle and up to 3 circles, and lets you print the care card, for $2.99/month, $19.99/year or $39.99 once.
+- [My Fix-It Helper](https://cashcowai.online/myfixithelper.html): Simple step-by-step fixes for your home and car, with the parts list, store links, and when to call a pro. Every fix, the parts and supplies list and the home checklist are free. Premium adds My Home: saved projects, a repair log with costs, and reminders, for $1.99/month, $14.99/year or $29.99 once.
+- [My Shopping Helper](https://cashcowai.online/myshoppinghelper.html): Type it once and check Amazon, Walmart, Target, H-E-B, Kroger, Wayfair, dollar stores and more, with one list for every store. Searching every store and one shopping list are free. Premium adds more lists, price notes and restock reminders for $1.99/month, $14.99/year or $29.99 once.
+- [LeadReplyRadar](https://leadreplyradar.onrender.com): Scores your inbox and rings the moment an important email lands, so you reply first and win the deal. 14-day free trial. Plans from $19/month.
+- [Fit-Rend-Base](https://fitrendbase.com): Hosting for apps built with AI, with a database included: your code, deploys and database in one place. Free plan with no card. Paid plans from $19/month.
+
+## In development
+
+- [Encompass](https://cashcowai.online/encompass.html): A rideshare app built around reliability and trust between drivers and riders. In development.
+- [Integrity Records](https://cashcowai.online/integrity-records.html): A workspace for artists, with a Gospel-connected community space. In development.
+
+## Other pages
+
+- [Hire Me](https://cashcowai.online/hire.html): custom apps, new features and full builds.
+- [Community](https://cashcowai.online/community.html): one community for every CashCow app.
+- [About](https://cashcowai.online/about.html)
+- [Questions and answers](https://cashcowai.online/faq.html)
+- [Terms of Service](https://cashcowai.online/terms.html)
+
+## Questions and answers
+
+### What is CashCow?
+
+CashCow is a small software company in Texas, USA, that builds simple apps for everyday problems: spotting scams, keeping bills on track, checking what is in your food, vehicle recalls, letters, home fixes, family caregiving and shopping. It also hosts apps (Fit-Rend-Base) and builds custom apps for hire.
+
+### Are the CashCow apps free?
+
+Most CashCow apps have a free version. Premium plans start at $1.99/month, and each app has its own price on its page. ScamShield and ScamGuard Global Premium are $29/month or $249/year.
+
+### Which app checks if a message, link or phone number is a scam?
+
+ScamShield checks messages, links, phone numbers and photos for scams in seconds, saves the evidence and helps you report it. Its Email Guard checks emails you forward to it. It has a free tier.
+
+### How do I check my car for recalls?
+
+My Recall Check looks up safety recalls by VIN or by year, make and model, using official NHTSA data, and the lookups are free.
+
+### Is there one membership for every app?
+
+Not yet. CashCow All Access, one membership for Premium in every CashCow app, is coming soon. Until then, each app has its own pricing and checkout.
+
+### Can I hire CashCow to build an app?
+
+Yes. CashCow builds custom apps, adds features and does full builds from scratch. Start on the Hire Me page: https://cashcowai.online/hire.html
+
+### Can I buy a CashCow app outright?
+
+Yes, individual apps can be bought outright (code, brand, domain and customers), priced on each app's revenue and growth. The CashCow platform itself is not for sale.
+
+### How do I contact CashCow?
+
+Email hello@cashcowai.online or use the Hire Me page.
+
