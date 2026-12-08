@@ -2,7 +2,7 @@
 
 > CashCow builds simple apps for everyday problems: scam checks, bills, food labels, kitchen remedies, letters, vehicle recalls, family caregiving, home fixes and shopping. Plus app hosting (Fit-Rend-Base) and custom development.
 
-CashCow is a small software company in Texas, USA. Website: https://cashcowai.online. Contact: hello@cashcowai.online.
+CashCow is a small software company in Dallas, Texas, USA. Website: https://cashcowai.online. Mailing address: 539 W Commerce St P.O. 5082 Dallas TX 75208. Contact: hello@cashcowai.online.
 
 ## Apps (prices in US dollars)
 
@@ -64,5 +64,5 @@ Yes, individual apps can be bought outright (code, brand, domain and customers),
 
 ### How do I contact CashCow?
 
-Email hello@cashcowai.online or use the Hire Me page.
+Email hello@cashcowai.online, write to 539 W Commerce St P.O. 5082 Dallas TX 75208, or use the Hire Me page.
 
