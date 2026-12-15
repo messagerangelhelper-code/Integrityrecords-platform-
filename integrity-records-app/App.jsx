@@ -757,7 +757,8 @@ function CartPage({ cart, removeFromCart, openCheckout }) {
    alongside this file), paste its URL below. Until then, this stays
    empty and checkout runs in demo mode.
    ========================================================================= */
-const STRIPE_CHECKOUT_ENDPOINT = ""; // e.g. "https://your-backend.example.com/create-checkout-session"
+const STRIPE_CHECKOUT_ENDPOINT = "https://cashcow-reviews-api.onrender.com/api/ir/checkout";
+const STRIPE_VERIFY_ENDPOINT = "https://cashcow-reviews-api.onrender.com/api/ir/verify";
 
 /* =========================================================================
    CHECKOUT MODAL
@@ -795,12 +796,12 @@ function CheckoutModal({ cart, onClose, onComplete }) {
           items: cart.map((c) => ({ id: c.id, title: c.title, price: c.price, type: c.type })),
         }),
       });
-      if (!res.ok) throw new Error("Checkout session request failed");
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Couldn't start checkout. Please try again in a moment.");
       if (!data.url) throw new Error("No checkout URL returned");
       window.location.href = data.url; // hand off to Stripe's hosted checkout page
     } catch (err) {
-      setError("Couldn't start checkout. Please try again in a moment.");
+      setError(err.message || "Couldn't start checkout. Please try again in a moment.");
       setStep("review");
     }
   };
@@ -939,7 +940,38 @@ export default function App() {
   const [library, setLibrary] = useState({ ringtones: [], ebook: false, planner: false, subscription: null });
   const player = useAudioPlayer();
 
-  useEffect(() => { loadLibrary().then(setLibrary); }, []);
+  const [notice, setNotice] = useState("");
+
+  // Back from Stripe: confirm the payment, then add what was bought to the library.
+  useEffect(() => {
+    (async () => {
+      let lib = await loadLibrary();
+      const params = new URLSearchParams(window.location.search);
+      const sid = params.get("ir_session");
+      if (sid) {
+        window.history.replaceState(null, "", window.location.pathname);
+        try {
+          const res = await fetch(`${STRIPE_VERIFY_ENDPOINT}?session_id=${encodeURIComponent(sid)}`);
+          const data = await res.json();
+          if (data.paid) {
+            lib = { ...lib, ringtones: [...lib.ringtones] };
+            data.items.forEach((id) => {
+              if (id.startsWith("rt-") && !lib.ringtones.includes(id)) lib.ringtones.push(id);
+              if (id === "ebook-contract") lib.ebook = true;
+              if (id === "planner-daily") lib.planner = true;
+            });
+            await saveLibrary(lib);
+            setNotice("Payment complete. Your purchase is in your library.");
+          } else {
+            setNotice("We couldn't confirm that payment. If you were charged, contact us and we'll fix it.");
+          }
+        } catch {
+          setNotice("We couldn't confirm that payment. Refresh the page to try again.");
+        }
+      }
+      setLibrary(lib);
+    })();
+  }, []);
 
   const addToCart = (item) => {
     setCart((prev) => (prev.some((c) => c.id === item.id) ? prev : [...prev, item]));
@@ -967,6 +999,12 @@ export default function App() {
       <GlobalStyle />
       <Header page={page} go={setPage} cartCount={cart.length} />
       <main className="max-w-5xl mx-auto px-4 md:px-6 pt-6">
+        {notice && (
+          <div className="rounded-md p-3 mb-4 text-sm ir-body flex items-center justify-between gap-3" style={{ background: "#16241b", border: "1px solid #2a4a33", color: "#a9e0bb" }}>
+            <span>{notice}</span>
+            <button onClick={() => setNotice("")} aria-label="Close"><X size={16} /></button>
+          </div>
+        )}
         {page === "home" && <Home go={setPage} />}
         {page === "ringtones" && <Ringtones player={player} cart={cart} addToCart={addToCart} library={library} />}
         {page === "subscription" && <Subscription addToCart={addToCart} library={library} />}
