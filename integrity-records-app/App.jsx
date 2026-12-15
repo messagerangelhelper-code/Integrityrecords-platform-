@@ -574,6 +574,8 @@ function Shop({ addToCart, cart, library, buyNow }) {
                   library.receipts && library.receipts[item.id] ? (
                     <a
                       href={`${DOWNLOAD_ENDPOINT}?item=${item.id}&session_id=${encodeURIComponent(library.receipts[item.id])}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="ir-mono text-xs px-3 py-2 rounded-md flex items-center gap-1"
                       style={{ color: "#a9e0bb", border: `1px solid #2f4a37` }}
                     >
