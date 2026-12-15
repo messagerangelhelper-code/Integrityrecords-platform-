@@ -585,17 +585,12 @@ function Shop({ addToCart, cart, library, buyNow }) {
                     </span>
                   )
                 ) : (
-                  <div className="flex gap-2">
-                    <Button
-                      variant="ghost"
-                      onClick={() => addToCart({ id: item.id, title: item.title, price: item.price, type: item.type })}
-                    >
-                      {inCart ? "In cart" : "Add to cart"}
-                    </Button>
-                    <Button onClick={() => buyNow({ id: item.id, title: item.title, price: item.price, type: item.type })}>
-                      <CreditCard size={16} /> Buy now
-                    </Button>
-                  </div>
+                  <Button
+                    variant={inCart ? "ghost" : "primary"}
+                    onClick={() => addToCart({ id: item.id, title: item.title, price: item.price, type: item.type })}
+                  >
+                    {inCart ? "In cart" : "Add to cart"}
+                  </Button>
                 )}
               </div>
             </div>
