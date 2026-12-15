@@ -82,7 +82,7 @@ const RINGTONES = TRACKS.map((t, i) => ({
 const EBOOK = {
   id: "ebook-contract",
   type: "ebook",
-  title: "What to Look Out For Before Signing a Music Contract",
+  title: "What You Need to Understand Before Signing a Music Contract",
   blurb: "A plain-language guide to the clauses that quietly cost artists their masters, their royalties, and their voice — written so you can walk into any room and read the fine print yourself.",
   price: 8.99,
 };
@@ -546,7 +546,7 @@ function Subscription({ addToCart, library }) {
   );
 }
 
-function Shop({ addToCart, cart, library }) {
+function Shop({ addToCart, cart, library, buyNow }) {
   const items = [EBOOK, PLANNER];
   return (
     <div className="ir-fade-in space-y-6 pb-10">
@@ -570,16 +570,31 @@ function Shop({ addToCart, cart, library }) {
               <div className="mt-5 flex items-center justify-between">
                 <span className="ir-mono text-lg" style={{ color: COLORS.brass }}>{money(item.price)}</span>
                 {owned ? (
-                  <span className="ir-mono text-xs px-3 py-2 rounded-md flex items-center gap-1" style={{ color: "#a9e0bb", border: `1px solid #2f4a37` }}>
-                    <Check size={14} /> Owned
-                  </span>
+                  library.receipts && library.receipts[item.id] ? (
+                    <a
+                      href={`${DOWNLOAD_ENDPOINT}?item=${item.id}&session_id=${encodeURIComponent(library.receipts[item.id])}`}
+                      className="ir-mono text-xs px-3 py-2 rounded-md flex items-center gap-1"
+                      style={{ color: "#a9e0bb", border: `1px solid #2f4a37` }}
+                    >
+                      <Download size={14} /> Download PDF
+                    </a>
+                  ) : (
+                    <span className="ir-mono text-xs px-3 py-2 rounded-md flex items-center gap-1" style={{ color: "#a9e0bb", border: `1px solid #2f4a37` }}>
+                      <Check size={14} /> Owned
+                    </span>
+                  )
                 ) : (
-                  <Button
-                    variant={inCart ? "ghost" : "primary"}
-                    onClick={() => addToCart({ id: item.id, title: item.title, price: item.price, type: item.type })}
-                  >
-                    {inCart ? "In cart" : "Add to cart"}
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="ghost"
+                      onClick={() => addToCart({ id: item.id, title: item.title, price: item.price, type: item.type })}
+                    >
+                      {inCart ? "In cart" : "Add to cart"}
+                    </Button>
+                    <Button onClick={() => buyNow({ id: item.id, title: item.title, price: item.price, type: item.type })}>
+                      <CreditCard size={16} /> Buy now
+                    </Button>
+                  </div>
                 )}
               </div>
             </div>
@@ -759,6 +774,7 @@ function CartPage({ cart, removeFromCart, openCheckout }) {
    ========================================================================= */
 const STRIPE_CHECKOUT_ENDPOINT = "https://cashcow-reviews-api.onrender.com/api/ir/checkout";
 const STRIPE_VERIFY_ENDPOINT = "https://cashcow-reviews-api.onrender.com/api/ir/verify";
+const DOWNLOAD_ENDPOINT = "https://cashcow-reviews-api.onrender.com/api/ir/download";
 
 /* =========================================================================
    CHECKOUT MODAL
@@ -937,6 +953,7 @@ export default function App() {
   const [page, setPage] = useState("home");
   const [cart, setCart] = useState([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [buyNowItem, setBuyNowItem] = useState(null);
   const [library, setLibrary] = useState({ ringtones: [], ebook: false, planner: false, subscription: null });
   const player = useAudioPlayer();
 
@@ -954,11 +971,11 @@ export default function App() {
           const res = await fetch(`${STRIPE_VERIFY_ENDPOINT}?session_id=${encodeURIComponent(sid)}`);
           const data = await res.json();
           if (data.paid) {
-            lib = { ...lib, ringtones: [...lib.ringtones] };
+            lib = { ...lib, ringtones: [...lib.ringtones], receipts: { ...(lib.receipts || {}) } };
             data.items.forEach((id) => {
               if (id.startsWith("rt-") && !lib.ringtones.includes(id)) lib.ringtones.push(id);
-              if (id === "ebook-contract") lib.ebook = true;
-              if (id === "planner-daily") lib.planner = true;
+              if (id === "ebook-contract") { lib.ebook = true; lib.receipts[id] = sid; }
+              if (id === "planner-daily") { lib.planner = true; lib.receipts[id] = sid; }
             });
             await saveLibrary(lib);
             setNotice("Payment complete. Your purchase is in your library.");
@@ -1008,7 +1025,7 @@ export default function App() {
         {page === "home" && <Home go={setPage} />}
         {page === "ringtones" && <Ringtones player={player} cart={cart} addToCart={addToCart} library={library} />}
         {page === "subscription" && <Subscription addToCart={addToCart} library={library} />}
-        {page === "shop" && <Shop addToCart={addToCart} cart={cart} library={library} />}
+        {page === "shop" && <Shop addToCart={addToCart} cart={cart} library={library} buyNow={(item) => { setBuyNowItem(item); setCheckoutOpen(true); }} />}
         {page === "journal" && <Journal />}
         {page === "cart" && <CartPage cart={cart} removeFromCart={removeFromCart} openCheckout={() => setCheckoutOpen(true)} />}
       </main>
@@ -1024,8 +1041,8 @@ export default function App() {
 
       {checkoutOpen && (
         <CheckoutModal
-          cart={cart}
-          onClose={() => setCheckoutOpen(false)}
+          cart={buyNowItem ? [buyNowItem] : cart}
+          onClose={() => { setCheckoutOpen(false); setBuyNowItem(null); }}
           onComplete={completeCheckout}
         />
       )}
