@@ -131,6 +131,8 @@
     ".ccr-send{background:#3C3489;color:#fff;border:0;border-radius:10px;padding:11px;font:700 15px/1 -apple-system,'Segoe UI',Arial,sans-serif;cursor:pointer;margin-top:4px}" +
     ".ccr-send:disabled{opacity:.6;cursor:default}" +
     ".ccr-note{font-size:12px;color:#666;margin:2px 0 0}" +
+    ".ccr-news{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:#333;margin:4px 0;font-weight:normal}" +
+    ".ccr-news input{width:auto;margin:2px 0 0;flex:none}" +
     ".ccr-err{color:#b3261e;font-size:13px;margin:2px 0 0}" +
     ".ccr-in{display:flex;gap:6px;padding:10px;border-top:1px solid #e5e2da;background:#fff}" +
     ".ccr-in input{flex:1;min-width:0;font-family:inherit;font-size:15px;border:2px solid #ddd;border-radius:10px;padding:10px}" +
@@ -339,6 +341,15 @@
     hp.setAttribute("aria-hidden", "true");
     hp.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
     f.appendChild(hp);
+    // Not ticked by default: people choose to get campaign emails (confirm link sent first).
+    var newsId = "ccr-news-" + Date.now();
+    var newsRow = el("label", "ccr-news");
+    newsRow.htmlFor = newsId;
+    var news = el("input");
+    news.type = "checkbox"; news.id = newsId; news.name = "news";
+    newsRow.appendChild(news);
+    newsRow.appendChild(document.createTextNode(" Send me CashCow news and app updates (unsubscribe any time)"));
+    f.appendChild(newsRow);
     var send = el("button", "ccr-send", short ? "Notify me" : "Send");
     send.type = "submit";
     var err = el("p", "ccr-err");
@@ -360,13 +371,14 @@
       var company = f.elements.company ? f.elements.company.value.trim() : "";
       if (/[<>]/.test(company)) { err.textContent = "Please remove the < and > characters."; return; }
       if (/[<>]/.test(name + message + phone)) { err.textContent = "Please remove the < and > characters."; return; }
+      var wantsNews = f.elements.news.checked;
       send.disabled = true;
       send.textContent = "Sending…";
       fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name, email: email, phone: phone, message: message, source: source || "chat", topic: topic,
-          company: company, screen: extra.screen || {}, hp: f.elements.hp.value, elapsed: Date.now() - opened }),
+          company: company, screen: extra.screen || {}, news: f.elements.news.checked, hp: f.elements.hp.value, elapsed: Date.now() - opened }),
       })
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, d: d }; }); })
         .then(function (r) {
@@ -375,6 +387,7 @@
           bot(short
             ? "Thanks, " + name + "! You're on the list. We'll email you when All Access opens."
             : "Thanks, " + name + "! We got your message and will get back to you, usually within one business day.");
+          if (wantsNews) bot("Check your email and tap the link to confirm CashCow news.");
           if (window.fbq) window.fbq("track", "Lead", { content_name: topic });
           moreHelp();
         })

@@ -68,6 +68,11 @@
       <label for="hire-message">Tell me about the project</label>
       <textarea id="hire-message" required maxlength="2000"></textarea>
 
+      <label style="display:flex; gap:8px; align-items:flex-start; font-weight:normal; font-size:14px;">
+        <input type="checkbox" id="hire-news" style="width:auto; margin-top:3px;" />
+        Send me CashCow news and app updates (unsubscribe any time)
+      </label>
+
       <!-- Honeypot — same pattern as the review/newsletter forms on the homepage. -->
       <input
         type="text" id="hire-hp" name="website" autocomplete="off" tabindex="-1"
@@ -117,15 +122,18 @@
           const res = await fetch(`${LEADS_API}/api/leads`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, email, message }),
+            body: JSON.stringify({ name, email, message, news: document.getElementById("hire-news").checked }),
           });
           const data = await res.json();
+          const newsTicked = document.getElementById("hire-news").checked;
           if (!res.ok || !data.success) {
             throw new Error(data.error || "Could not send that right now.");
           }
           localStorage.setItem("cc:lastHireSubmit", String(Date.now()));
           hireForm.reset();
-          hireStatus.textContent = "Thanks — I'll be in touch soon.";
+          hireStatus.textContent = newsTicked
+            ? "Thanks — I'll be in touch soon. Check your email and tap the link to confirm CashCow news."
+            : "Thanks — I'll be in touch soon.";
         } catch (err) {
           hireStatus.textContent = "Something went wrong sending that — please try again, or email hello@cashcowai.online directly.";
         } finally {
