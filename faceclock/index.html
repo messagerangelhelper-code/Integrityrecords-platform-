@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Face clock — CashCow</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://cashcow-reviews-api.onrender.com; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="description" content="Turn a face photo or a cartoon face, including Santa, Mrs. Claus, an elf and a reindeer, into a working clock for your phone's home screen.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Face clock">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6e9,#17120e);--ink:light-dark(#1d1713,#f7efe5);--sub:light-dark(#6b5d52,#c4b7aa);--red:#e8452c;--teal:light-dark(#0f766e,#5eead4);--card:light-dark(#ffffff,#241c16);--line:light-dark(#ecdcc7,#3d3027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:14px 16px 28px}
+h1{font:600 clamp(30px,7vw,46px)/1.05 Fredoka,Nunito,sans-serif;margin:2px 0 12px}
+#wrap{position:relative;display:flex;justify-content:center;align-items:center;background:#15110e;border-radius:22px;padding:10px}
+#wrap:fullscreen{border-radius:0}
+#stage{position:relative;user-select:none;-webkit-user-select:none;border-radius:14px;overflow:hidden;background:#15110e}
+#pic{display:block;width:100%;height:100%;object-fit:fill;-webkit-user-drag:none}
+#ov{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#ov.drag{touch-action:none}
+#crop{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#badge{position:absolute;top:18px;left:18px;background:#fff;color:#1d1713;font:700 14px Nunito,sans-serif;padding:4px 10px;border-radius:99px}
+#panel{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+#say{font:600 22px/1.25 Fredoka,Nunito,sans-serif;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,.pick{font:700 17px Nunito,sans-serif;min-height:54px;padding:12px 20px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.face{padding:0;min-height:0;flex-direction:column;border-radius:12px;overflow:hidden;font-size:14px;border-width:3px}
+button.face img{display:block;width:100%;aspect-ratio:6/7}
+button.face span{padding:4px 2px}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.grp{grid-column:1/-1;font:600 19px Fredoka,Nunito,sans-serif;margin:6px 0 0}
+button.main,.pick{background:var(--red);border-color:var(--red);color:#fff}
+.pick{position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:100px}
+button:focus-visible,.pick:focus-within,input:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+[hidden]{display:none!important}
+label.f{display:block;font-weight:700;margin-top:14px}
+input[type=text]{display:block;width:100%;margin-top:6px;font:16px Nunito,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}
+details{margin-top:14px;border-top:2px solid var(--line);padding-top:10px}
+summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+label.sz{display:flex;align-items:center;gap:12px;margin-top:10px;font-weight:700}
+ol{margin:0 0 14px;padding-left:24px}ol li{margin:6px 0}
+.note{font-size:14px;color:var(--sub);margin:12px 0 0}
+.note a{color:inherit}
+button.lockt b{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:6/7;font-size:52px;background:#14532d}
+.buyh{font:600 24px/1.2 Fredoka,Nunito,sans-serif;margin:0 0 8px}
+.buyl{margin:0 0 14px;padding-left:22px}.buyl li{margin:5px 0}
+#buymsg{min-height:1.2em}
+#unlock{background:#14532d;border-color:#14532d;color:#fff}
+</style></head><body>
+<main>
+<h1>Build your face clock</h1>
+<div id="wrap"><div id="stage"><img id="pic" alt="Face photo used as the clock"><svg id="ov" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg><canvas id="crop" width="800" height="1000" hidden></canvas></div><span id="badge">Example</span></div>
+<section id="panel">
+<p id="say">Loading…</p>
+<div id="phone" hidden>
+<ol id="stepsClaude">
+<li>Open this same link in <b>Chrome</b> on your phone, signed in to Claude.</li>
+<li>Add your photo there too. Each browser keeps its own copy.</li>
+<li>Tap the <b>⋮</b> menu at the top right of Chrome.</li>
+<li>Tap <b>Add to home screen</b>, then <b>Add</b>.</li>
+</ol>
+<ol id="stepsWeb" hidden>
+<li>Open this page on your phone.</li>
+<li>Build your clock there. Each phone keeps its own copy.</li>
+<li><b>iPhone:</b> in Safari tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+<li><b>Android:</b> in Chrome tap <b>⋮</b>, then <b>Add to home screen</b>.</li>
+</ol>
+</div>
+<div id="facegrid" class="faces" hidden></div>
+<div id="buy" hidden>
+<p class="buyh">Unlock the full Face clock</p>
+<ul class="buyl"><li>Your own photos, with the cartoon look</li><li>Christmas pack: Santa, Mrs. Claus, an elf, a reindeer and a snow frame</li><li>Every holiday pack we add later</li><li>One payment of $4.99. No monthly fee. Works on up to 3 of your devices.</li></ul>
+<div class="row"><button id="buynow" class="main" type="button">Unlock for $4.99</button><button id="buyclose" type="button">Not now</button></div>
+<label class="f" for="code">Already paid? Paste your unlock code</label>
+<div class="row" style="margin-top:6px"><input id="code" type="text" autocomplete="off" spellcheck="false" placeholder="cs_live_..." style="flex:1;margin-top:0"><button id="usecode" type="button">Unlock</button></div>
+<p id="buymsg" class="note" role="status"></p>
+<p class="note">Payment is handled by Stripe. CashCow never sees your card.</p>
+</div>
+<div id="paid" hidden>
+<p class="buyh">Unlocked ✓</p>
+<p class="note" style="margin-top:0">Save your unlock code. It works on up to 3 of your devices.</p>
+<input id="mycode" type="text" readonly aria-label="Your unlock code">
+<div class="row" style="margin-top:10px"><button id="copycode" type="button">Copy unlock code</button><button id="paidclose" class="main" type="button">Done</button></div>
+</div>
+<div class="row">
+<label class="pick" id="pick"><span id="picktxt">Add a face photo</span><input id="file" type="file" accept="image/*" aria-label="Add a face photo"></label>
+<button id="faces" type="button">Pick a cartoon face</button>
+<button id="unlock" type="button">🎅 Unlock everything: $4.99</button>
+<button id="cancelpick" type="button">Cancel</button>
+<button id="toon" type="button">Cartoon look: off</button>
+<button id="usecrop" class="main" type="button">Use this crop</button>
+<button id="whole" type="button">Use whole photo</button>
+<button id="done" class="main" type="button">Done</button>
+<button id="recrop" type="button">Crop again</button>
+<button id="fix" type="button">Fix the dots</button>
+<button id="phonebtn" type="button">Put it on my phone</button>
+<button id="back" class="main" type="button">Back to my clock</button>
+<button id="del" type="button">Delete photo</button>
+</div>
+<label class="sz" id="zoomrow">Zoom <input id="zoom" type="range" min="1" max="5" step="0.01" value="1"></label>
+<div id="namerow"><label class="f" for="title">Clock name (shows on top)</label><input id="title" type="text" maxlength="30" placeholder="Grandma's clock" autocomplete="off"></div>
+<details id="more"><summary>More options</summary>
+<div class="row" style="margin-top:8px">
+<button id="frame" type="button">Frame: none</button>
+<button id="sound" type="button">Tick sound: off</button>
+<button id="dots" type="button">Dial dots: on</button>
+<button id="full" type="button">Full screen</button>
+<button id="showcode" type="button">My unlock code</button>
+</div>
+<label class="sz">Size <input id="size" type="range" min="0.6" max="1.6" step="0.05" value="1"></label>
+</details>
+<p class="note">Your photo stays on your phone. Nothing is uploaded.<span id="madeby" hidden> Made by <a href="/faceclock.html">CashCow</a>.</span></p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const WEB=/cashcowai\.online$/i.test(location.hostname);
+const API='https://cashcow-reviews-api.onrender.com';
+const PRO={on:false,frames:{},frameList:[['none','none']]};
+if(WEB){$('stepsClaude').hidden=true;$('stepsWeb').hidden=false;$('madeby').hidden=false}
+const stage=$('stage'),pic=$('pic'),ov=$('ov'),say=$('say'),wrap=$('wrap');
+const KEY='faceclock-v1',KEYS=['nose','mouth','le','re'],NAMES={nose:'Nose',mouth:'Mouth',le:'Eye',re:'Eye'};
+const SAMPLE='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 700' width='600' height='700'><rect width='600' height='700' fill='#7cc4c0'/><path d='M40 700 C70 565 530 565 560 700Z' fill='#e8452c'/><rect x='255' y='560' width='90' height='60' fill='#d9a07a'/><ellipse cx='102' cy='380' rx='30' ry='50' fill='#d9a07a'/><ellipse cx='498' cy='380' rx='30' ry='50' fill='#d9a07a'/><ellipse cx='300' cy='360' rx='200' ry='245' fill='#e7b48f'/><path d='M100 330 C90 140 220 90 300 95 C400 90 520 150 500 330 C470 220 400 190 300 200 C210 195 140 230 100 330Z' fill='#4a2c1d'/><path d='M300 330 Q284 392 302 405' stroke='#b9805c' stroke-width='8' fill='none' stroke-linecap='round'/><path d='M240 500 Q300 540 360 500' stroke='#8a3b2a' stroke-width='10' fill='none' stroke-linecap='round'/><path d='M180 255 Q220 235 260 255 M340 255 Q380 235 420 255' stroke='#4a2c1d' stroke-width='10' fill='none' stroke-linecap='round'/></svg>`);
+const dk=(c,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+function face(o){
+  const s=o.skin,s2=dk(s,0.88),hc=o.hair,hd=dk(hc,0.8),girl=o.girl;let back='',front='',extra='';
+  const sweep=`<path d='M100 330 C90 140 220 90 300 95 C400 90 520 150 500 330 C470 220 400 190 300 200 C210 195 140 230 100 330Z' fill='${hc}'/>`;
+  switch(o.style){
+    case 'long':back=`<path d='M95 330 C70 150 200 80 300 85 C400 80 530 150 505 330 L525 630 C470 650 420 630 405 560 L195 560 C180 630 130 650 75 630 Z' fill='${hc}'/>`;front=`<path d='M100 330 C90 140 220 90 300 95 C400 90 520 150 500 330 C470 230 390 175 300 205 C230 180 140 230 100 330Z' fill='${hc}'/>`;break;
+    case 'puffs':back=`<circle cx='120' cy='160' r='100' fill='${hc}'/><circle cx='480' cy='160' r='100' fill='${hc}'/><rect x='170' y='190' width='40' height='22' rx='8' fill='${o.band}' transform='rotate(-35 190 200)'/><rect x='390' y='190' width='40' height='22' rx='8' fill='${o.band}' transform='rotate(35 410 200)'/>`;front=`<path d='M110 320 C100 150 220 100 300 102 C380 100 500 150 490 320 C460 230 400 200 300 200 C200 200 140 230 110 320Z' fill='${hc}'/>`;break;
+    case 'bob':back=`<path d='M88 330 C78 140 210 78 300 82 C390 78 522 140 512 330 L518 480 C485 505 450 485 440 455 L160 455 C150 485 115 505 82 480 Z' fill='${hc}'/>`;front=`<path d='M102 300 C100 150 200 100 300 100 C400 100 500 150 498 300 L498 245 C430 222 380 215 300 218 C220 215 170 222 102 245Z' fill='${hc}'/>`;break;
+    case 'pony':back=`<ellipse cx='510' cy='230' rx='70' ry='130' fill='${hc}' transform='rotate(25 510 230)'/><circle cx='462' cy='140' r='24' fill='${o.band}'/>`;front=sweep;break;
+    case 'bun':back=`<circle cx='300' cy='95' r='78' fill='${hc}'/>`;front=`<path d='M100 340 C90 150 220 110 300 112 C380 110 510 150 500 340 C470 230 390 200 300 205 C210 200 130 230 100 340Z' fill='${hc}'/>`;break;
+    case 'short':front=sweep;break;
+    case 'curly':front=`<path d='M110 320 C100 150 220 110 300 112 C380 110 500 150 490 320 C460 230 400 210 300 212 C200 210 140 230 110 320Z' fill='${hc}'/>`+Array.from({length:13},(_,i)=>{const t=Math.PI*(1.06+i*0.88/12);return`<circle cx='${(300+192*Math.cos(t)).toFixed(1)}' cy='${(350+232*Math.sin(t)).toFixed(1)}' r='58' fill='${hc}'/>`}).join('');break;
+    case 'bald':front=`<ellipse cx='118' cy='300' rx='34' ry='58' fill='${hc}'/><ellipse cx='482' cy='300' rx='34' ry='58' fill='${hc}'/>`;break;
+  }
+  if(o.mustache)extra+=`<path d='M235 448 C265 422 290 432 300 446 C310 432 335 422 365 448 C335 470 305 460 300 456 C295 460 265 470 235 448Z' fill='${hc}'/>`;
+  if(o.glasses)extra+=`<g fill='none' stroke='#222' stroke-width='10'><circle cx='220' cy='300' r='54'/><circle cx='380' cy='300' r='54'/><path d='M274 300 Q300 285 326 300'/></g>`;
+  if(girl){extra+=[[220,[200,222,244]],[380,[296,318,340]]].map(([x,as])=>as.map(a=>{const r=a*Math.PI/180;return`<line x1='${(x+42*Math.cos(r)).toFixed(1)}' y1='${(300+42*Math.sin(r)).toFixed(1)}' x2='${(x+64*Math.cos(r)).toFixed(1)}' y2='${(300+64*Math.sin(r)).toFixed(1)}' stroke='#1d1713' stroke-width='9' stroke-linecap='round'/>`}).join('')).join('');
+    if(!o.noEars&&!o.noRings)extra+=`<circle cx='102' cy='445' r='15' fill='#f5c542'/><circle cx='498' cy='445' r='15' fill='#f5c542'/>`;}
+  const ears=o.noEars?'':`<ellipse cx='102' cy='380' rx='30' ry='50' fill='${s2}'/><ellipse cx='498' cy='380' rx='30' ry='50' fill='${s2}'/>`;
+  const blush=(girl||o.blush)?`<ellipse cx='180' cy='425' rx='38' ry='22' fill='#ff6b8a' opacity='.35'/><ellipse cx='420' cy='425' rx='38' ry='22' fill='#ff6b8a' opacity='.35'/>`:'';
+  const brows=girl?`<path d='M178 248 Q220 222 262 244 M338 244 Q380 222 422 248' stroke='${hd}' stroke-width='8' fill='none' stroke-linecap='round'/>`:`<path d='M180 255 Q220 235 260 255 M340 255 Q380 235 420 255' stroke='${hd}' stroke-width='12' fill='none' stroke-linecap='round'/>`;
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 700' width='600' height='700'><rect width='600' height='700' fill='${o.bg}'/>${o.bgx||''}<path d='M40 700 C70 565 530 565 560 700Z' fill='${o.shirt}'/>${back}${o.addBack||''}<rect x='255' y='540' width='90' height='80' fill='${s2}'/>${ears}<ellipse cx='300' cy='360' rx='200' ry='245' fill='${s}'/>${blush}${front}<path d='M300 330 Q284 392 302 405' stroke='${dk(s,0.72)}' stroke-width='8' fill='none' stroke-linecap='round'/><path d='M240 500 Q300 540 360 500' stroke='#8a3b2a' stroke-width='10' fill='none' stroke-linecap='round'/><circle cx='220' cy='300' r='17' fill='#1d1713'/><circle cx='380' cy='300' r='17' fill='#1d1713'/>${brows}${extra}${o.add||''}</svg>`;
+  return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+const FACES=[
+  {group:'Everyday',name:'Long hair',girl:1,style:'long',skin:'#f6d0b1',hair:'#6b3e1f',bg:'#f7a8c4',shirt:'#e8452c',noEars:1},
+  {group:'Everyday',name:'Puffs',girl:1,style:'puffs',skin:'#8d5524',hair:'#1d1210',bg:'#ffd84a',shirt:'#0f766e',band:'#e8452c'},
+  {group:'Everyday',name:'Bob',girl:1,style:'bob',skin:'#e7b48f',hair:'#1d1d1d',bg:'#7cc4c0',shirt:'#f472b6',noEars:1},
+  {group:'Everyday',name:'Ponytail',girl:1,style:'pony',skin:'#c68642',hair:'#b5651d',bg:'#a7d8ff',shirt:'#22a55e',band:'#ffd84a'},
+  {group:'Everyday',name:'Grandma',girl:1,style:'bun',skin:'#f6d0b1',hair:'#cfcfcf',bg:'#c8e6c9',shirt:'#6d28d9',glasses:1},
+  {group:'Everyday',name:'Short hair',style:'short',skin:'#e7b48f',hair:'#4a2c1d',bg:'#7cc4c0',shirt:'#e8452c'},
+  {group:'Everyday',name:'Curly',style:'curly',skin:'#5c3a21',hair:'#1a1a1a',bg:'#ffb26b',shirt:'#2563eb'},
+  {group:'Everyday',name:'Grandpa',style:'bald',skin:'#c68642',hair:'#d9d9d9',bg:'#d6ccf5',shirt:'#475569',glasses:1,mustache:1},
+].map(f=>({...f,src:f.src||face(f)}));
+const FRAMES=PRO.frameList;
+const FACE_PTS={nose:[300,395],mouth:[300,505],le:[220,300],re:[380,300]};
+const sampleState=()=>({src:SAMPLE,W:600,H:700,pts:{nose:[300,395],mouth:[300,505],le:[220,300],re:[380,300]},mode:'run',sample:true,title:'',kind:'sample',orig:null,frame:'none'});
+const guess=(W,H)=>({le:[W*0.39,H*0.41],re:[W*0.61,H*0.41],nose:[W*0.5,H*0.52],mouth:[W*0.5,H*0.64]});
+let S={...sampleState(),k:1,dots:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(s&&s.src){S=Object.assign(S,s,{sample:false});const g=guess(S.W,S.H);S.pts=Object.assign(g,S.pts||{});if(S.mode!=='run'&&S.mode!=='edit')S.mode='edit';S.kind=s.kind||'photo';if(S.kind==='photo'&&!S.orig)S.orig=S.src;if(!S.frame)S.frame='none';}}catch(e){}
+let sound=false,ac=null,raf=0,lastS=-1,lastMin=-1,G={},delArm=false,drag=null,phone=false,raw=null,C=null,picking=false,busy=false,buying=false,paidShow=false;
+const FW=800,FH=1000,cropC=$('crop'),cx2=cropC.getContext('2d');
+
+function save(){if(S.sample)return;try{localStorage.setItem(KEY,JSON.stringify({src:S.src,W:S.W,H:S.H,pts:S.pts,mode:S.mode,k:S.k,dots:S.dots,title:S.title,kind:S.kind,orig:S.orig,toon:S.toon,frame:S.frame}))}catch(e){}}
+function fit(){
+  const fs=document.fullscreenElement;
+  const aw=(fs?innerWidth:wrap.clientWidth)-20,mh=fs?innerHeight-20:Math.max(300,innerHeight*0.6);
+  const W=S.mode==='crop'?FW:S.W,H=S.mode==='crop'?FH:S.H,sc=Math.min(aw/W,mh/H);
+  stage.style.width=Math.floor(W*sc)+'px';stage.style.height=Math.floor(H*sc)+'px';
+  ov.setAttribute('viewBox',`0 0 ${S.W} ${S.H}`);
+}
+function el(tag,attrs,parent){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const a in attrs)e.setAttribute(a,attrs[a]);(parent||ov).appendChild(e);return e}
+function set(e,attrs){for(const a in attrs)e.setAttribute(a,attrs[a])}
+function vis(id,on){$(id).hidden=!on}
+const frameName=()=>(FRAMES.find(f=>f[0]===S.frame)||FRAMES[0])[1];
+
+function show(){
+  const edit=S.mode==='edit',crop=S.mode==='crop';
+  vis('crop',crop);pic.style.visibility=crop?'hidden':'';ov.style.visibility=crop?'hidden':'';
+  for(const id of['usecrop','whole','zoomrow'])vis(id,crop);
+  if(crop){say.textContent='Crop: drag to move the photo, pinch or use Zoom. Fit the face in the oval.';for(const id of['phone','pick','done','fix','phonebtn','back','del','namerow','more','recrop','badge','faces','cancelpick','toon','facegrid','buy','paid','unlock'])vis(id,false);fit();PRO.drawC&&PRO.drawC();cancelAnimationFrame(raf);ov.innerHTML='';return}
+  vis('facegrid',picking);vis('cancelpick',picking);
+  if(picking){say.textContent='Pick a cartoon face. Tap one to use it.';for(const id of['phone','pick','done','fix','phonebtn','back','del','namerow','more','recrop','faces','toon','buy','paid','unlock'])vis(id,false);return}
+  vis('buy',buying);vis('paid',paidShow);
+  if(buying||paidShow){say.textContent=paidShow?'Thank you! Everything is unlocked.':'Get the full Face clock';for(const id of['phone','pick','done','fix','phonebtn','back','del','namerow','more','recrop','faces','toon','unlock'])vis(id,false);build();return}
+  vis('unlock',!PRO.on&&!phone&&!edit);vis('showcode',PRO.on);
+  vis('faces',!phone&&!edit);
+  vis('toon',!phone&&!S.sample&&S.kind==='photo');$('toon').textContent=busy?'Making cartoon…':'Cartoon look: '+(S.toon?'on':'off');
+  if(phone)say.textContent='Put your clock on your phone';
+  else if(S.sample)say.textContent='This is an example. Add a face photo or pick a cartoon face to build your own clock.';
+  else if(edit)say.textContent='Drag the dots onto the nose, mouth and eyes. Then tap Done.';
+  else say.textContent='You built it! Your face clock is running.';
+  vis('badge',S.sample);
+  vis('phone',phone);
+  vis('pick',!phone&&!edit);
+  $('pick').style.background=S.sample?'':'transparent';$('pick').style.color=S.sample?'':'var(--ink)';$('pick').style.borderColor=S.sample?'':'var(--line)';
+  $('picktxt').textContent=(PRO.on?'':'🔒 ')+(S.sample?'Add a face photo':S.kind==='face'?'Use my own photo':'Use a different photo');
+  vis('done',!phone&&edit);
+  vis('fix',!phone&&!edit&&!S.sample);
+  vis('recrop',!phone&&!S.sample&&!!raw&&S.kind==='photo');
+  vis('phonebtn',!phone&&!edit&&!S.sample);
+  vis('back',phone);
+  vis('del',!phone&&!S.sample);$('del').textContent=S.kind==='face'?'Start over':'Delete photo';delArm=false;
+  vis('namerow',!phone&&!S.sample);$('title').value=S.title||'';
+  vis('more',!phone&&!S.sample&&!edit);
+  $('frame').textContent=PRO.on?'Frame: '+frameName():'🔒 Christmas frame';
+  $('sound').textContent='Tick sound: '+(sound?'on':'off');
+  $('dots').textContent='Dial dots: '+(S.dots?'on':'off');
+  $('size').value=S.k;
+  ov.classList.toggle('drag',edit);
+  build();
+}
+
+function build(){
+  cancelAnimationFrame(raf);ov.innerHTML='';G={};
+  const W='#fff',D='#1d1713';
+  G.frame=el('g',{});
+  G.dial=el('g',{});
+  G.mouth=el('g',{});
+  G.mr=el('rect',{fill:'#0d1117',stroke:'#e8452c'},G.mouth);
+  G.mt=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-family':'Orbitron,monospace','font-weight':700,fill:'#7cffb2',lengthAdjust:'spacingAndGlyphs'},G.mouth);
+  G.hands=el('g',{'stroke-linecap':'round'});
+  G.hO=el('line',{stroke:W},G.hands);G.h=el('line',{stroke:D},G.hands);
+  G.mO=el('line',{stroke:W},G.hands);G.m=el('line',{stroke:D},G.hands);
+  G.s=el('line',{stroke:'#e8452c'},G.hands);
+  G.cap=el('circle',{fill:'#e8452c',stroke:W},G.hands);
+  G.eyes=['le','re'].map(k=>{const g=el('g',{});return{k,g,w:el('circle',{fill:'#fff',stroke:'#111'},g),p:el('circle',{fill:'#1b1b1b'},g),hl:el('circle',{fill:'#fff'},g)}});
+  G.title=el('text',{'text-anchor':'middle','font-family':'Fredoka,Nunito,sans-serif','font-weight':600,fill:'#fff',stroke:'#1d1713','paint-order':'stroke','stroke-linejoin':'round'});
+  G.handles=null;
+  if(S.mode==='edit'&&!S.sample){
+    G.handles={};const m=Math.max(S.W,S.H)*0.03;G.hr=m;
+    for(const k of KEYS){const g=el('g',{style:'cursor:grab'});
+      el('circle',{r:m*1.7,fill:'#fff','fill-opacity':0.001},g);
+      el('circle',{r:m,fill:'#e8452c','fill-opacity':0.85,stroke:'#fff','stroke-width':m*0.25},g);
+      const t=el('text',{y:-m*1.5,'text-anchor':'middle','font-size':m*1.2,'font-family':'Nunito,sans-serif','font-weight':700,fill:'#fff',stroke:'#000','stroke-width':m*0.22,'paint-order':'stroke'},g);t.textContent=NAMES[k];
+      G.handles[k]=g;}
+  }
+  layout();lastMin=-1;raf=requestAnimationFrame(loop);
+}
+
+function drawFrame(){
+  G.frame.innerHTML='';G.snow=null;
+  const fn=PRO.on&&PRO.frames[S.frame];if(fn)fn();
+}
+function layout(){
+  if(!G.dial)return;
+  drawFrame();
+  const P=S.pts,d=Math.max(Math.hypot(P.re[0]-P.le[0],P.re[1]-P.le[1]),S.W*0.08),u=d*S.k;G.u=u;
+  const[nx,ny]=P.nose,[mx,my]=P.mouth;
+  G.dial.innerHTML='';
+  if(S.dots)for(let i=0;i<12;i++){const a=i*Math.PI/6,big=i%3===0;el('circle',{cx:nx+Math.sin(a)*1.35*u,cy:ny-Math.cos(a)*1.35*u,r:(big?0.07:0.045)*u,fill:'#fff',stroke:'#111','stroke-width':0.015*u,opacity:0.92},G.dial)}
+  const mw=1.2*u,mh=0.38*u;
+  set(G.mr,{x:mx-mw/2,y:my-mh/2,width:mw,height:mh,rx:0.08*u,'stroke-width':0.03*u});
+  set(G.mt,{x:mx,y:my,'font-size':0.22*u,textLength:mw*0.84});
+  set(G.hO,{'stroke-width':0.11*u});set(G.h,{'stroke-width':0.07*u});
+  set(G.mO,{'stroke-width':0.085*u});set(G.m,{'stroke-width':0.05*u});
+  set(G.s,{'stroke-width':0.028*u});
+  set(G.cap,{cx:nx,cy:ny,r:0.065*u,'stroke-width':0.02*u});
+  const R=0.24*u;G.R=R;
+  for(const e of G.eyes){const[x,y]=P[e.k];set(e.w,{cx:x,cy:y,r:R,'stroke-width':0.03*u});set(e.p,{r:R*0.45});set(e.hl,{r:R*0.14})}
+  const fs=Math.min(S.W*0.075,S.H*0.07);
+  set(G.title,{x:S.W/2,y:fs*1.3+(S.frame==='christmas'?Math.min(S.W,S.H)*0.045:0),'font-size':fs,'stroke-width':fs*0.22});G.title.textContent=S.title||'';
+  if(G.handles)for(const k of KEYS)set(G.handles[k],{transform:`translate(${P[k][0]} ${P[k][1]})`});
+  lastMin=-1;
+}
+
+function tickSound(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=1700;g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.04);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.05)}catch(e){}}
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(){
+  raf=requestAnimationFrame(loop);
+  const now=new Date(),ms=now.getMilliseconds(),s=now.getSeconds(),m=now.getMinutes(),h=now.getHours(),u=G.u,reduce=RM.matches;
+  const e=reduce?1:Math.min(1,ms/140),t=e-1,c=1.7,ease=1+(c+1)*t*t*t+c*t*t;
+  const sa=((s-1)+ease)*6*Math.PI/180,ma=(m+s/60)*6*Math.PI/180,ha=((h%12)+m/60)*30*Math.PI/180;
+  const[nx,ny]=S.pts.nose,pt=(a,l)=>[nx+Math.sin(a)*l,ny-Math.cos(a)*l];
+  const hp=pt(ha,0.7*u),mp=pt(ma,1.05*u),sp=pt(sa,1.25*u),st=pt(sa,-0.22*u);
+  for(const[ln,p]of[[G.hO,hp],[G.h,hp],[G.mO,mp],[G.m,mp]])set(ln,{x1:nx,y1:ny,x2:p[0],y2:p[1]});
+  set(G.s,{x1:st[0],y1:st[1],x2:sp[0],y2:sp[1]});
+  if(s!==lastS){if(sound&&lastS!==-1)tickSound();lastS=s}
+  if(m!==lastMin){lastMin=m;G.mt.textContent=`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+  const bt=now.getTime()%7000,blink=(!reduce&&bt<180)?Math.max(0.08,Math.abs(1-bt/90)):1;
+  const R=G.R,maxOff=R*0.5;
+  for(const ey of G.eyes){const[x,y]=S.pts[ey.k];const vx=sp[0]-x,vy=sp[1]-y,L=Math.hypot(vx,vy)||1,o=Math.min(maxOff,L*0.6);
+    const px=x+vx/L*o,py=y+vy/L*o;set(ey.p,{cx:px,cy:py});set(ey.hl,{cx:px-R*0.14,cy:py-R*0.16});
+    set(ey.g,{transform:`translate(${x} ${y}) scale(1 ${blink}) translate(${-x} ${-y})`})}
+  if(G.snow){const tt=reduce?0:performance.now()/1000;
+    for(const f of G.snow){const y=(f.y0+tt*f.v)%S.H,x=f.x0+Math.sin(tt*f.w+f.p)*f.a;set(f.c,{cx:x,cy:y})}}
+}
+
+function toImg(e){const r=ov.getBoundingClientRect();return[(e.clientX-r.left)/r.width*S.W,(e.clientY-r.top)/r.height*S.H]}
+ov.addEventListener('pointerdown',e=>{
+  if(S.mode!=='edit'||!G.handles)return;
+  const[x,y]=toImg(e);let best=null,bd=Infinity;
+  for(const k of KEYS){const dd=Math.hypot(S.pts[k][0]-x,S.pts[k][1]-y);if(dd<bd){bd=dd;best=k}}
+  if(bd>G.hr*3)return;
+  e.preventDefault();drag={k:best,dx:S.pts[best][0]-x,dy:S.pts[best][1]-y};
+  try{ov.setPointerCapture(e.pointerId)}catch(err){}
+});
+ov.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const[x,y]=toImg(e);
+  S.pts[drag.k]=[Math.max(0,Math.min(S.W,x+drag.dx)),Math.max(0,Math.min(S.H,y+drag.dy))];layout()});
+const endDrag=()=>{if(drag){drag=null;save()}};
+ov.addEventListener('pointerup',endDrag);ov.addEventListener('pointercancel',endDrag);
+
+$('done').addEventListener('click',()=>{S.mode='run';save();show()});
+function renderFaces(){let lastG='';$('facegrid').innerHTML=(PRO.on?'':`<p class="grp">Christmas 🔒</p>`+[['🎅','Santa'],['🤶','Mrs. Claus'],['🧝','Elf'],['🦌','Reindeer']].map(([e,n])=>`<button type="button" class="face lockt" data-lock="1"><b aria-hidden="true">${e}</b><span>🔒 ${n}</span></button>`).join(''))+FACES.map((f,i)=>(f.group!==lastG?`<p class="grp">${lastG=f.group}</p>`:'')+`<button type="button" class="face" data-i="${i}"><img alt="" src="${f.src}"><span>${f.name}</span></button>`).join('')}
+renderFaces();
+$('facegrid').addEventListener('click',e=>{const b=e.target.closest('button.face');if(!b)return;if(b.dataset.lock){picking=false;openBuy();return}const f=FACES[+b.dataset.i];
+  S={...S,src:f.src,W:600,H:700,pts:{...FACE_PTS},mode:'run',sample:false,kind:'face',orig:null,frame:f.frame||S.frame||'none'};picking=false;phone=false;setPic();save();show()});
+$('faces').addEventListener('click',()=>{picking=true;show()});
+$('cancelpick').addEventListener('click',()=>{picking=false;show()});
+$('fix').addEventListener('click',()=>{S.mode='edit';save();show()});
+$('phonebtn').addEventListener('click',()=>{phone=true;show();$('panel').scrollIntoView({behavior:'smooth',block:'start'})});
+$('back').addEventListener('click',()=>{phone=false;show()});
+$('del').addEventListener('click',()=>{if(!delArm){delArm=true;$('del').textContent='Tap again to delete';return}
+  try{localStorage.removeItem(KEY)}catch(e){}
+  raw=null;C=null;S={...sampleState(),k:1,dots:true};setPic();show();say.textContent='Photo deleted. Add a face photo to build a new clock.'});
+$('title').addEventListener('input',()=>{S.title=$('title').value;if(G.title)G.title.textContent=S.title;save()});
+$('frame').addEventListener('click',()=>{if(!PRO.on){openBuy();return}const i=FRAMES.findIndex(f=>f[0]===S.frame);S.frame=FRAMES[(i+1)%FRAMES.length][0];save();layout();$('frame').textContent='Frame: '+frameName()});
+$('sound').addEventListener('click',()=>{sound=!sound;if(sound){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch(e){sound=false}}$('sound').textContent='Tick sound: '+(sound?'on':'off')});
+$('dots').addEventListener('click',()=>{S.dots=!S.dots;save();layout();$('dots').textContent='Dial dots: '+(S.dots?'on':'off')});
+$('full').addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():wrap.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}});
+$('size').addEventListener('input',()=>{S.k=+$('size').value;layout();save()});
+function setPic(){pic.removeAttribute('src');pic.src=S.src;fit()}
+addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);
+new ResizeObserver(fit).observe(wrap);
+$('file').addEventListener('click',e=>{if(!PRO.on){e.preventDefault();openBuy()}});
+const DKEY='faceclock-device',TKEY='faceclock-pro',CKEY='faceclock-code',CODE_RE=/^cs_(live|test)_[A-Za-z0-9]{10,200}$/;
+const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},read=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+function device(){let d=read(DKEY);if(!/^[a-f0-9]{32}$/.test(d)){const a=new Uint8Array(16);crypto.getRandomValues(a);d=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');store(DKEY,d)}return d}
+async function post(path,body){let r;try{r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit'})}catch(e){const er=new Error("Couldn't reach CashCow. Check your connection and try again.");er.status=0;throw er}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const er=new Error(typeof j.detail==='string'?j.detail:'Something went wrong. Please try again.');er.status=r.status;throw er}return j}
+function loadPro(code){if(PRO.on||typeof code!=='string')return;eval(code);PRO.on=true;renderFaces()}
+function openBuy(){buying=true;picking=false;phone=false;$('buymsg').textContent='';show();$('panel').scrollIntoView({behavior:'smooth',block:'start'})}
+async function activate(code){$('buymsg').textContent='Checking your payment…';
+  const j=await post('/api/faceclock/activate',{session_id:code,device:device()});
+  store(TKEY,j.token);store(CKEY,code);loadPro(j.code);buying=false;paidShow=true;$('mycode').value=code;show()}
+$('unlock').addEventListener('click',openBuy);
+$('buyclose').addEventListener('click',()=>{buying=false;show()});
+$('paidclose').addEventListener('click',()=>{paidShow=false;show()});
+$('buynow').addEventListener('click',async()=>{const b=$('buynow');b.disabled=true;b.textContent='Opening secure payment…';$('buymsg').textContent='';
+  try{const j=await post('/api/create-checkout-session',{plan:'faceclock'});if(!/^https:\/\/checkout\.stripe\.com\//.test(j.url||''))throw new Error("Couldn't start checkout. Please try again.");location.href=j.url}
+  catch(e){$('buymsg').textContent=e.message;b.disabled=false;b.textContent='Unlock for $4.99'}});
+$('usecode').addEventListener('click',async()=>{const c=$('code').value.trim();if(!CODE_RE.test(c)){$('buymsg').textContent="That code doesn't look right. It starts with cs_live_.";return}
+  try{await activate(c)}catch(e){$('buymsg').textContent=e.message}});
+$('copycode').addEventListener('click',()=>{const v=$('mycode').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{$('copycode').textContent='Copied ✓'}).catch(()=>{$('mycode').select()})});
+$('showcode').addEventListener('click',()=>{$('mycode').value=read(CKEY);$('copycode').textContent='Copy unlock code';paidShow=true;show();$('panel').scrollIntoView({behavior:'smooth',block:'start'})});
+setPic();show();
+(async()=>{const q=new URLSearchParams(location.search),sid=q.get('session_id');
+  if(sid||q.has('buy'))history.replaceState(null,'',location.pathname);
+  if(sid&&CODE_RE.test(sid)){buying=true;show();try{await activate(sid)}catch(e){$('buymsg').textContent=e.message+' Your unlock code is: '+sid;$('code').value=sid}return}
+  if(q.has('buy')){openBuy();return}
+  const t=read(TKEY),c=read(CKEY);if(!t&&!c)return;
+  try{const j=await post('/api/faceclock/pro',{token:t,device:device()});store(TKEY,j.token);loadPro(j.code);show()}
+  catch(e){if(e.status===401&&c){try{const j=await post('/api/faceclock/activate',{session_id:c,device:device()});store(TKEY,j.token);loadPro(j.code);show()}catch(e2){if(e2.status===403)store(TKEY,null)}}
+    else if(e.status===403)store(TKEY,null)}
+})();
+}
+</script>
+</body></html>
