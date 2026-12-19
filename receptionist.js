@@ -236,7 +236,7 @@
   }
 
   function allAccess() {
-    bot("CashCow All Access is coming soon: one membership for Premium in every CashCow app you sign in to, including ScamShield Premium with Email Guard and every new app. Not included: Encompass, Integrity Records, Fit-Rend-Base and LeadReplyRadar for Realtors (each sold separately). Until it opens, each app has its own pricing.");
+    bot("CashCow All Access is coming soon: one membership for Premium in every CashCow app you sign in to, including ScamShield Premium with Email Guard and every new app. Not included: Encompass, Integrity Records, Fit-Rend-Base, LeadReplyRadar for Realtors and Face clock (each sold separately). Until it opens, each app has its own pricing.");
     choices([
       ["Join All Access", function () { location.href = "cart.html?plan=lease"; }],
       ["Something else", start],
