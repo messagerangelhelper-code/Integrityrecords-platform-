@@ -73,8 +73,11 @@
           <input id="cartEmail" type="email" autocomplete="email" required maxlength="120" />
           <label for="cartPassword">Password</label>
           <input id="cartPassword" type="password" autocomplete="current-password" required minlength="8" />
-          <button type="submit" class="btn cart-signin-btn" id="signinBtn">Sign in</button>
-          <p class="cart-small">No account yet? <a href="#" id="signupLink">Create a free one</a> · <a href="#" id="resetLink">Forgot password?</a></p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn cart-signin-btn" id="signinBtn" style="flex:1;">Sign in</button>
+            <button type="button" class="btn cart-signin-btn" id="signupLink" style="flex:1; background:#fff; color:#3C3489; border:2px solid #3C3489;">Create account</button>
+          </div>
+          <p class="cart-small">New here? Enter your email and a password (at least 8 characters), then tap <strong>Create account</strong>. · <a href="#" id="resetLink">Forgot password?</a></p>
         </form>
       </div>
       <form class="cart-step cart-form" id="newPwForm" hidden>
@@ -169,10 +172,12 @@
     e.preventDefault();
     showError(""); note("");
     const email = $("cartEmail").value.trim(), password = $("cartPassword").value;
-    if (!email || password.length < 8) { showError("Enter your email and a password with at least 8 characters, then tap Create a free one."); return; }
+    if (!email || password.length < 8) { showError("Enter your email and a password with at least 8 characters, then tap Create account."); return; }
+    $("signupLink").disabled = true;
     const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href } });
-    if (error) { showError("Couldn't create the account. Please try again."); return; }
-    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { showError("That email already has a CashCow account. Sign in instead."); return; }
+    $("signupLink").disabled = false;
+    if (error) { showError("Couldn't create the account: " + error.message); return; }
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { showError("That email already has a CashCow account. Tap Sign in, or Forgot password if you don't remember it."); return; }
     if (!data.session) note("Almost done! Check your email and tap the link to confirm your account. It brings you back here.");
   });
 
