@@ -392,14 +392,21 @@ function wxDays(periods){const out=[];
     if(rain!=null)d.rain=Math.max(d.rain||0,rain)}
   return out.map(d=>({name:d.name,hi:d.hi,lo:d.lo,t:d.t,ic:d.ic,rain:d.rain}))}
 async function wxFetch(){if(!WX.on||WX.lat==null)return;
-  const pts=await fetch(`${NWS}/points/${WX.lat},${WX.lon}`,{credentials:'omit'});
+  try{await wxDirect();return}catch(e){if(/US places/.test(e.message))throw e}
+  // The phone couldn't reach the weather service itself: ask the CashCow server to fetch it.
+  let r;try{r=await fetch(`${API}/api/faceclock/weather?lat=${WX.lat}&lon=${WX.lon}`,{credentials:'omit'})}catch(e){throw new Error("The weather service didn't answer. It will try again soon.")}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:"The weather service didn't answer. It will try again soon.");
+  if(!WX.place&&j.place)WX.place=j.place;WX.days=wxDays(j.periods||[]);WX.t=Date.now();wxSave()}
+async function wxDirect(){let pts;
+  try{pts=await fetch(`${NWS}/points/${WX.lat},${WX.lon}`,{credentials:'omit'})}catch(e){throw new Error('unreachable')}
   if(pts.status===404)throw new Error('Weather works for US places only.');
   if(!pts.ok)throw new Error("The weather service didn't answer. It will try again soon.");
   const pj=await pts.json(),fu=pj.properties&&pj.properties.forecast;
   if(typeof fu!=='string'||!fu.startsWith(NWS+'/'))throw new Error("The weather service didn't answer. It will try again soon.");
   const rl=pj.properties.relativeLocation&&pj.properties.relativeLocation.properties;
   if(!WX.place&&rl)WX.place=`${rl.city}, ${rl.state}`;
-  const fr=await fetch(fu,{credentials:'omit'});if(!fr.ok)throw new Error("The weather service didn't answer. It will try again soon.");
+  let fr;try{fr=await fetch(fu,{credentials:'omit'})}catch(e){throw new Error('unreachable')}if(!fr.ok)throw new Error("The weather service didn't answer. It will try again soon.");
   const fj=await fr.json();WX.days=wxDays((fj.properties&&fj.properties.periods)||[]);WX.t=Date.now();wxSave()}
 function wxShow(ok){const el=$('wx'),on=ok!==false&&WX.on&&WX.days&&WX.days.length&&!S.sample;
   $('wxbtn').textContent='Weather: '+(WX.on?'on':'off');
