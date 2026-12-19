@@ -236,7 +236,7 @@
   }
 
   function allAccess() {
-    bot("CashCow All Access is open: one membership for Premium in every CashCow app you sign in to, including ScamShield Premium with Email Guard and every new app. $29 a month, $249 a year, or $499 once.");
+    bot("CashCow All Access is coming soon: one membership for Premium in every CashCow app you sign in to, including ScamShield Premium with Email Guard and every new app. Not included: Encompass, Integrity Records, Fit-Rend-Base and LeadReplyRadar for Realtors (each sold separately). Until it opens, each app has its own pricing.");
     choices([
       ["Join All Access", function () { location.href = "cart.html?plan=lease"; }],
       ["Something else", start],
