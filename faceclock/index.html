@@ -50,13 +50,13 @@ label.sz{display:flex;align-items:center;gap:12px;margin-top:10px;font-weight:70
 ol{margin:0 0 14px;padding-left:24px}ol li{margin:6px 0}
 .note{font-size:14px;color:var(--sub);margin:12px 0 0}
 .note a{color:inherit}
-#wx{display:flex;gap:8px;width:100%;margin-top:10px;color:#f7efe5}
+#wx{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:10px;color:#f7efe5}
 #wx[hidden]{display:none!important}
-#wx .d{flex:1;background:#241c16;border-radius:14px;padding:8px 6px;text-align:center;font:700 15px/1.25 Nunito,sans-serif}
+#wx .d{flex:1 1 0;min-width:0;background:#241c16;border-radius:14px;padding:8px 6px;text-align:center;font:700 15px/1.25 Nunito,sans-serif}
 #wx .d b{display:block;font:600 16px Fredoka,Nunito,sans-serif;color:#f5c542}
 #wx .d i{display:block;font-style:normal;font-size:30px;line-height:1.2}
 #wx .d small{display:block;font-weight:400;font-size:13px;color:#c4b7aa}
-#wx .pl{width:100%;text-align:center;font:400 13px Nunito,sans-serif;color:#c4b7aa;margin-top:2px}
+#wx .pl{flex:0 0 100%;text-align:center;font:400 13px Nunito,sans-serif;color:#c4b7aa;margin-top:2px}
 #wxset{margin-top:12px}
 button.lockt b{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:6/7;font-size:52px;background:#14532d}
 .buyh{font:600 24px/1.2 Fredoka,Nunito,sans-serif;margin:0 0 8px}
@@ -192,7 +192,7 @@ const FW=800,FH=1000,cropC=$('crop'),cx2=cropC.getContext('2d');
 function save(){if(S.sample)return;try{localStorage.setItem(KEY,JSON.stringify({src:S.src,W:S.W,H:S.H,pts:S.pts,mode:S.mode,k:S.k,dots:S.dots,title:S.title,kind:S.kind,orig:S.orig,toon:S.toon,frame:S.frame}))}catch(e){}}
 function fit(){
   const fs=document.fullscreenElement;
-  const aw=(fs?innerWidth:wrap.clientWidth)-20,mh=(fs?innerHeight-20:Math.max(300,innerHeight*0.6))-(!$('wx').hidden?110:0);
+  const aw=(fs?innerWidth:wrap.clientWidth)-20,mh=(fs?innerHeight-20:Math.max(300,innerHeight*0.6))-(!$('wx').hidden?140:0);
   const W=S.mode==='crop'?FW:S.W,H=S.mode==='crop'?FH:S.H,sc=Math.min(aw/W,mh/H);
   stage.style.width=Math.floor(W*sc)+'px';stage.style.height=Math.floor(H*sc)+'px';
   ov.setAttribute('viewBox',`0 0 ${S.W} ${S.H}`);
