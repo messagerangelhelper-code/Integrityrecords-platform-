@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Face clock — CashCow</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://cashcow-reviews-api.onrender.com; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://cashcow-reviews-api.onrender.com https://api.weather.gov; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -19,7 +19,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 main{max-width:760px;margin:0 auto;padding:14px 16px 28px}
 h1{font:600 clamp(30px,7vw,46px)/1.05 Fredoka,Nunito,sans-serif;margin:2px 0 12px}
-#wrap{position:relative;display:flex;justify-content:center;align-items:center;background:#15110e;border-radius:22px;padding:10px}
+#wrap{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#15110e;border-radius:22px;padding:10px}
 #wrap:fullscreen{border-radius:0}
 #stage{position:relative;user-select:none;-webkit-user-select:none;border-radius:14px;overflow:hidden;background:#15110e}
 #pic{display:block;width:100%;height:100%;object-fit:fill;-webkit-user-drag:none}
@@ -50,6 +50,14 @@ label.sz{display:flex;align-items:center;gap:12px;margin-top:10px;font-weight:70
 ol{margin:0 0 14px;padding-left:24px}ol li{margin:6px 0}
 .note{font-size:14px;color:var(--sub);margin:12px 0 0}
 .note a{color:inherit}
+#wx{display:flex;gap:8px;width:100%;margin-top:10px;color:#f7efe5}
+#wx[hidden]{display:none!important}
+#wx .d{flex:1;background:#241c16;border-radius:14px;padding:8px 6px;text-align:center;font:700 15px/1.25 Nunito,sans-serif}
+#wx .d b{display:block;font:600 16px Fredoka,Nunito,sans-serif;color:#f5c542}
+#wx .d i{display:block;font-style:normal;font-size:30px;line-height:1.2}
+#wx .d small{display:block;font-weight:400;font-size:13px;color:#c4b7aa}
+#wx .pl{width:100%;text-align:center;font:400 13px Nunito,sans-serif;color:#c4b7aa;margin-top:2px}
+#wxset{margin-top:12px}
 button.lockt b{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:6/7;font-size:52px;background:#14532d}
 .buyh{font:600 24px/1.2 Fredoka,Nunito,sans-serif;margin:0 0 8px}
 .buyl{margin:0 0 14px;padding-left:22px}.buyl li{margin:5px 0}
@@ -58,7 +66,7 @@ button.lockt b{display:flex;align-items:center;justify-content:center;width:100%
 </style></head><body>
 <main>
 <h1>Build your face clock</h1>
-<div id="wrap"><div id="stage"><img id="pic" alt="Face photo used as the clock"><svg id="ov" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg><canvas id="crop" width="800" height="1000" hidden></canvas></div><span id="badge">Example</span></div>
+<div id="wrap"><div id="stage"><img id="pic" alt="Face photo used as the clock"><svg id="ov" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg><canvas id="crop" width="800" height="1000" hidden></canvas></div><span id="badge">Example</span><div id="wx" hidden aria-live="polite"></div></div>
 <section id="panel">
 <p id="say">Loading…</p>
 <div id="phone" hidden>
@@ -109,11 +117,18 @@ button.lockt b{display:flex;align-items:center;justify-content:center;width:100%
 <div id="namerow"><label class="f" for="title">Clock name (shows on top)</label><input id="title" type="text" maxlength="30" placeholder="Grandma's clock" autocomplete="off"></div>
 <details id="more"><summary>More options</summary>
 <div class="row" style="margin-top:8px">
+<button id="wxbtn" type="button">Weather: off</button>
 <button id="frame" type="button">Frame: none</button>
 <button id="sound" type="button">Tick sound: off</button>
 <button id="dots" type="button">Dial dots: on</button>
 <button id="full" type="button">Full screen</button>
 <button id="showcode" type="button">My unlock code</button>
+</div>
+<div id="wxset" hidden>
+<label class="f" for="wxzip" style="margin-top:0">Weather for which place? (US only)</label>
+<div class="row" style="margin-top:6px"><input id="wxzip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="ZIP code" style="flex:1;margin-top:0;min-width:120px"><button id="wxzipgo" class="main" type="button">Use ZIP</button></div>
+<div class="row" style="margin-top:10px"><button id="wxgeo" type="button">Use my location</button><button id="wxoff" type="button">Turn weather off</button></div>
+<p id="wxmsg" class="note" role="status"></p>
 </div>
 <label class="sz">Size <input id="size" type="range" min="0.6" max="1.6" step="0.05" value="1"></label>
 </details>
@@ -177,7 +192,7 @@ const FW=800,FH=1000,cropC=$('crop'),cx2=cropC.getContext('2d');
 function save(){if(S.sample)return;try{localStorage.setItem(KEY,JSON.stringify({src:S.src,W:S.W,H:S.H,pts:S.pts,mode:S.mode,k:S.k,dots:S.dots,title:S.title,kind:S.kind,orig:S.orig,toon:S.toon,frame:S.frame}))}catch(e){}}
 function fit(){
   const fs=document.fullscreenElement;
-  const aw=(fs?innerWidth:wrap.clientWidth)-20,mh=fs?innerHeight-20:Math.max(300,innerHeight*0.6);
+  const aw=(fs?innerWidth:wrap.clientWidth)-20,mh=(fs?innerHeight-20:Math.max(300,innerHeight*0.6))-(!$('wx').hidden?110:0);
   const W=S.mode==='crop'?FW:S.W,H=S.mode==='crop'?FH:S.H,sc=Math.min(aw/W,mh/H);
   stage.style.width=Math.floor(W*sc)+'px';stage.style.height=Math.floor(H*sc)+'px';
   ov.setAttribute('viewBox',`0 0 ${S.W} ${S.H}`);
@@ -189,6 +204,7 @@ const frameName=()=>(FRAMES.find(f=>f[0]===S.frame)||FRAMES[0])[1];
 
 function show(){
   const edit=S.mode==='edit',crop=S.mode==='crop';
+  wxShow(!crop);
   vis('crop',crop);pic.style.visibility=crop?'hidden':'';ov.style.visibility=crop?'hidden':'';
   for(const id of['usecrop','whole','zoomrow'])vis(id,crop);
   if(crop){say.textContent='Crop: drag to move the photo, pinch or use Zoom. Fit the face in the oval.';for(const id of['phone','pick','done','fix','phonebtn','back','del','namerow','more','recrop','badge','faces','cancelpick','toon','facegrid','buy','paid','unlock'])vis(id,false);fit();PRO.drawC&&PRO.drawC();cancelAnimationFrame(raf);ov.innerHTML='';return}
@@ -357,7 +373,60 @@ $('usecode').addEventListener('click',async()=>{const c=$('code').value.trim();i
   try{await activate(c)}catch(e){$('buymsg').textContent=e.message}});
 $('copycode').addEventListener('click',()=>{const v=$('mycode').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{$('copycode').textContent='Copied ✓'}).catch(()=>{$('mycode').select()})});
 $('showcode').addEventListener('click',()=>{$('mycode').value=read(CKEY);$('copycode').textContent='Copy unlock code';paidShow=true;show();$('panel').scrollIntoView({behavior:'smooth',block:'start'})});
-setPic();show();
+// ---- Weather (US National Weather Service: free, no key, no sign-up) ----
+const WKEY='faceclock-wx',NWS='https://api.weather.gov';
+let WX={};try{WX=JSON.parse(read(WKEY)||'{}')||{}}catch(e){WX={}}
+const wxSave=()=>store(WKEY,JSON.stringify(WX));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function wxIcon(t,day){t=(t||'').toLowerCase();
+  if(/thunder/.test(t))return'⛈️';if(/snow|flurr|blizzard/.test(t))return'🌨️';if(/sleet|ice|freezing/.test(t))return'🧊';
+  if(/rain|shower|drizzle/.test(t))return'🌧️';if(/fog|haze|smoke/.test(t))return'🌫️';
+  if(/partly|mostly sunny|mostly clear/.test(t))return day?'⛅':'☁️';if(/cloud|overcast/.test(t))return'☁️';
+  if(/wind|breez/.test(t))return'💨';return day?'☀️':'🌙'}
+function wxDays(periods){const out=[];
+  for(const p of periods){const k=(p.startTime||'').slice(0,10);let d=out.find(x=>x.k===k);
+    if(!d){if(out.length>=3)break;d={k,name:out.length?String(p.name||'').slice(0,3):(p.isDaytime?'Today':'Tonight')};out.push(d)}
+    const rain=p.probabilityOfPrecipitation&&p.probabilityOfPrecipitation.value;
+    if(p.isDaytime){d.hi=p.temperature;d.t=p.shortForecast;d.ic=wxIcon(p.shortForecast,true)}
+    else{d.lo=p.temperature;if(!d.t){d.t=p.shortForecast;d.ic=wxIcon(p.shortForecast,false)}}
+    if(rain!=null)d.rain=Math.max(d.rain||0,rain)}
+  return out.map(d=>({name:d.name,hi:d.hi,lo:d.lo,t:d.t,ic:d.ic,rain:d.rain}))}
+async function wxFetch(){if(!WX.on||WX.lat==null)return;
+  const pts=await fetch(`${NWS}/points/${WX.lat},${WX.lon}`,{credentials:'omit'});
+  if(pts.status===404)throw new Error('Weather works for US places only.');
+  if(!pts.ok)throw new Error("The weather service didn't answer. It will try again soon.");
+  const pj=await pts.json(),fu=pj.properties&&pj.properties.forecast;
+  if(typeof fu!=='string'||!fu.startsWith(NWS+'/'))throw new Error("The weather service didn't answer. It will try again soon.");
+  const rl=pj.properties.relativeLocation&&pj.properties.relativeLocation.properties;
+  if(!WX.place&&rl)WX.place=`${rl.city}, ${rl.state}`;
+  const fr=await fetch(fu,{credentials:'omit'});if(!fr.ok)throw new Error("The weather service didn't answer. It will try again soon.");
+  const fj=await fr.json();WX.days=wxDays((fj.properties&&fj.properties.periods)||[]);WX.t=Date.now();wxSave()}
+function wxShow(ok){const el=$('wx'),on=ok!==false&&WX.on&&WX.days&&WX.days.length&&!S.sample;
+  $('wxbtn').textContent='Weather: '+(WX.on?'on':'off');
+  if(!on){if(!el.hidden){el.hidden=true;fit()}return}
+  el.innerHTML=WX.days.map(d=>`<div class="d"><b>${esc(d.name)}</b><i aria-hidden="true">${d.ic||''}</i>${d.hi!=null?esc(d.hi)+'°':''}${d.hi!=null&&d.lo!=null?' / ':''}${d.lo!=null?esc(d.lo)+'°':''}<small>${esc(d.t||'')}${d.rain>=30?' · 💧'+esc(d.rain)+'%':''}</small></div>`).join('')+(WX.place?`<div class="pl">${esc(WX.place)} · National Weather Service</div>`:'');
+  if(el.hidden){el.hidden=false;fit()}}
+async function wxRefresh(force){if(!WX.on)return;if(!force&&WX.t&&Date.now()-WX.t<30*60000)return;
+  try{await wxFetch();$('wxmsg').textContent=''}catch(e){$('wxmsg').textContent=e.message}wxShow()}
+async function wxStart(lat,lon,place){WX={on:true,lat:+lat.toFixed(2),lon:+lon.toFixed(2),place:place||''};$('wxmsg').textContent='Getting the weather…';
+  try{await wxFetch();$('wxmsg').textContent='Weather is on. It updates every 30 minutes.';$('wxset').hidden=true}
+  catch(e){$('wxmsg').textContent=e.message;WX.on=!/US places/.test(e.message);WX.days=WX.on?WX.days:null}
+  wxSave();show()}
+$('wxbtn').addEventListener('click',()=>{$('wxset').hidden=!$('wxset').hidden;$('wxmsg').textContent=''});
+$('wxzipgo').addEventListener('click',async()=>{const z=$('wxzip').value.replace(/\D/g,'');
+  if(z.length!==5){$('wxmsg').textContent='Enter a 5-digit ZIP code.';return}
+  $('wxmsg').textContent='Finding that ZIP…';
+  try{const r=await fetch(`${API}/api/faceclock/zip?zip=${z}`,{credentials:'omit'});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:"Couldn't find that ZIP code.");
+    await wxStart(j.lat,j.lon,`${j.city}, ${j.state}`)}catch(e){$('wxmsg').textContent=e.message||"Couldn't find that ZIP code."}});
+$('wxgeo').addEventListener('click',()=>{if(!navigator.geolocation){$('wxmsg').textContent='This phone can\'t share its location. Use your ZIP code instead.';return}
+  $('wxmsg').textContent='Asking your phone for your location…';
+  navigator.geolocation.getCurrentPosition(p=>wxStart(p.coords.latitude,p.coords.longitude,''),
+    ()=>{$('wxmsg').textContent='Location was not shared. Use your ZIP code instead.'},{maximumAge:3600000,timeout:15000})});
+$('wxoff').addEventListener('click',()=>{WX={on:false};wxSave();$('wxset').hidden=true;$('wxmsg').textContent='';show()});
+setInterval(()=>wxRefresh(false),10*60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wxRefresh(false)});
+setPic();show();wxRefresh(false);
 (async()=>{const q=new URLSearchParams(location.search),sid=q.get('session_id');
   if(sid||q.has('buy'))history.replaceState(null,'',location.pathname);
   if(sid&&CODE_RE.test(sid)){buying=true;show();try{await activate(sid)}catch(e){$('buymsg').textContent=e.message+' Your unlock code is: '+sid;$('code').value=sid}return}
