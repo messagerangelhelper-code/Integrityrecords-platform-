@@ -236,7 +236,7 @@
   }
 
   function allAccess() {
-    bot("CashCow All Access is coming soon: one membership for Premium in every CashCow app you sign in to, including ScamShield Premium with Email Guard and every new app. Not included: Encompass, Integrity Records, Fit-Rend-Base, LeadReplyRadar for Realtors and Face clock (each sold separately). Until it opens, each app has its own pricing.");
+    bot("CashCow All Access is open: one membership for Premium in every CashCow app you sign in to, including ScamShield Premium with Email Guard and every new app. $34.99 a month, $299 a year, or $499 once. Not included: Encompass, Integrity Records, Fit-Rend-Base, LeadReplyRadar for Realtors and Face clock (each sold separately).");
     choices([
       ["Join All Access", function () { location.href = "cart.html?plan=lease"; }],
       ["Something else", start],
@@ -385,7 +385,7 @@
           if (!r.ok || r.d.success === false) throw new Error();
           f.remove();
           bot(short
-            ? "Thanks, " + name + "! You're on the list. We'll email you when All Access opens."
+            ? "Thanks, " + name + "! You're on the list. We'll email you with CashCow news."
             : "Thanks, " + name + "! We got your message and will get back to you, usually within one business day.");
           if (wantsNews) bot("Check your email and tap the link to confirm CashCow news.");
           if (window.fbq) window.fbq("track", "Lead", { content_name: topic });
@@ -537,7 +537,7 @@
       ["My Shopping Helper", "https://my-shopping-helper.onrender.com", "One search across Walmart, Amazon, Target, H-E-B and more", "shopping store price grocery walmart amazon list"],
       ["Fit-Rend-Base", "https://fitrendbase.com", "Hosting with a database included. Start free, no card", "host hosting deploy website app online code database postgres server vibe coded github render supabase fit rend base"],
       ["LeadReplyRadar", "https://leadreplyradar.onrender.com", "Rings when an important email lands, so you reply first (14-day free trial)", "email inbox lead reply leads sales alert gmail outlook urgent hot radar"],
-      ["CashCow All Access", "cart.html", "Premium in every CashCow app, one price (coming soon)", "premium all access membership price subscription"],
+      ["CashCow All Access", "cart.html", "Premium in every CashCow app: $34.99/month, $299/year or $499 once", "premium all access membership price subscription"],
       ["Encompass", "encompass.html", "Rideshare built on trust (in development)", "ride rideshare driver taxi"],
       ["Integrity Records", "integrity-records.html", "A workspace for artists (in development)", "music artist gospel records"],
     ];
