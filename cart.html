@@ -52,12 +52,18 @@
 
   <div class="cart-wrap">
     <h1 style="text-align:center; margin-bottom: 8px;">CashCow All Access</h1>
-    <p style="text-align:center; color:#555; margin:0 0 22px;">Premium in every CashCow app you sign in to, including ScamShield Premium with Email Guard AnswerPro (AI receptionist for your business calls and chat) and LeadReplyRadar (leads first in your inbox), plus every new app we launch. Not included: Encompass, Integrity Records, Fit-Rend-Base and Face clock (each sold separately).</p>
+    <p style="text-align:center; color:#555; margin:0 0 22px;">Premium in every CashCow app you sign in to, including ScamShield Premium with Email Guard, AnswerPro (AI receptionist for your business calls and chat) and LeadReplyRadar (leads first in your inbox), plus every new app we launch. Not included: Encompass, Integrity Records, Fit-Rend-Base and Face clock (each sold separately).</p>
 
     <div class="cart-plans" role="radiogroup" aria-label="Choose a plan">
       <a href="cart.html?plan=rent" data-plan="rent">Monthly</a>
       <a href="cart.html?plan=lease" data-plan="lease">Yearly</a>
       <a href="cart.html?plan=buy" data-plan="buy">Lifetime</a>
+    </div>
+    <p style="text-align:center; color:#555; margin:14px 0 6px; font-weight:600;">For businesses: All Access Business</p>
+    <div class="cart-plans" role="radiogroup" aria-label="Choose a business plan">
+      <a href="cart.html?plan=biz_starter" data-plan="biz_starter">Starter $79</a>
+      <a href="cart.html?plan=biz_pro" data-plan="biz_pro">Pro $99</a>
+      <a href="cart.html?plan=biz_plus" data-plan="biz_plus">Plus $149</a>
     </div>
 
     <div class="cart-card" id="cartCard">
@@ -111,6 +117,9 @@
     rent: { badge: "Monthly", period: "/month" },
     lease: { badge: "Yearly · best value", period: "/year" },
     buy: { badge: "Lifetime", period: " one time" },
+    biz_starter: { badge: "Business Starter", period: "/month" },
+    biz_pro: { badge: "Business Pro · most popular", period: "/month" },
+    biz_plus: { badge: "Business Plus", period: "/month" },
   };
 
   const params = new URLSearchParams(window.location.search);
