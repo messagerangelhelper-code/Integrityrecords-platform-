@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Graphene Production Checklist | LatticeHub by CashCow</title>
+  <meta name="description" content="Free checklist for graphene and advanced-materials makers: 12 checks for steady quality, lower cost per kilo and faster sales. From LatticeHub by CashCow." />
+  <link rel="canonical" href="https://cashcowai.online/latticehub.html" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+  <meta property="og:title" content="Free Graphene Production Checklist | LatticeHub by CashCow" />
+  <meta property="og:description" content="Free checklist for graphene and advanced-materials makers: 12 checks for steady quality, lower cost per kilo and faster sales. From LatticeHub by CashCow." />
+  <meta property="og:url" content="https://cashcowai.online/latticehub.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://cashcowai.online/img/cashcow-logo-1200.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LatticeHub", "url": "https://cashcowai.online/latticehub.html", "description": "An all-in-one app for graphene makers: production, quality, cost per kilo and sales.", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "publisher": {"@type": "Organization", "name": "CashCow", "url": "https://cashcowai.online/"}}</script>
+  <script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"9YiVSu7qq4kzN1Y4xGwmj3",debug:true});</script>
+  <style>
+    .lh-form{display:grid;gap:12px;max-width:460px;margin:18px 0}
+    .lh-form input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #ccc;font-size:16px}
+    .lh-hp{position:absolute;left:-9999px}
+    .lh-msg{font-weight:700;margin-top:6px}
+    .lh-check li{margin:6px 0}
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="brand"><img src="img/cashcow-email-icon.png" alt="" width="40" height="40" />Cash<span>Cow</span></a>
+    <div class="links">
+      <a href="index.html#products" class="active" aria-current="page">Apps</a>
+      <a href="community.html">Community</a>
+      <a href="hire.html">Hire Me</a>
+      <a href="about.html">About</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <a href="index.html#products" class="back-link">&larr; All apps</a>
+    <h1>The Graphene Production Checklist</h1>
+    <p>Free for graphene and advanced-materials makers: 12 checks for steady quality, lower cost per kilo and faster sales.</p>
+  </div>
+
+  <div class="content-block">
+    <h2>Get the free checklist</h2>
+    <p>Enter your email and we'll send it to you right away. You'll also get two short emails about the numbers that decide graphene profit. Unsubscribe anytime with one tap.</p>
+    <form class="lh-form" id="lhForm" novalidate>
+      <input id="lhName" name="name" type="text" autocomplete="name" placeholder="Your name" maxlength="80" aria-label="Your name" />
+      <input id="lhEmail" name="email" type="email" autocomplete="email" placeholder="Work email" maxlength="254" required aria-label="Work email" />
+      <input class="lh-hp" id="lhHp" name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn" type="submit" id="lhBtn">Send me the checklist</button>
+      <div class="lh-msg" id="lhMsg" role="status"></div>
+    </form>
+
+    <h2>What's inside</h2>
+    <ul class="feature-list lh-check">
+      <li><strong>Quality:</strong> spec limits for every grade, testing every batch the same way, holding out-of-spec batches before they ship, and a Certificate of Analysis with every order.</li>
+      <li><strong>Cost:</strong> yield per batch, cost per sellable kilo, and why daily numbers beat month-end spreadsheets.</li>
+      <li><strong>Sales:</strong> giving buyers a grade and starting dose, and tracking every sample to reorder.</li>
+    </ul>
+
+    <h2>About LatticeHub</h2>
+    <p>LatticeHub is an all-in-one app built for graphene makers. It runs production, quality, cost per kilo and sales from one screen, with AI that warns you when a batch is drifting toward failing. Private walkthroughs are available on request.</p>
+  </div>
+
+  <div class="hire-section">
+    <h2>Talk to us</h2>
+    <p>Want to see LatticeHub with your own grades and spec limits? Email <strong>hello@cashcowai.online</strong>.</p>
+    <a href="hire.html" class="btn btn-gold">Get in touch</a>
+  </div>
+
+  <script>
+  (function () {
+    var API = "https://cashcow-reviews-api.onrender.com/api/mail/subscribe";
+    var started = Date.now();
+    var f = document.getElementById("lhForm"), msg = document.getElementById("lhMsg"), btn = document.getElementById("lhBtn");
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = document.getElementById("lhEmail").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Please enter a valid email address."; return; }
+      btn.disabled = true; msg.textContent = "Sending…";
+      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, name: document.getElementById("lhName").value.trim(), tags: ["latticehub"],
+          source: "latticehub", hp: document.getElementById("lhHp").value, elapsed: Date.now() - started }) })
+        .then(function (r) { return r.json().then(function (d) { return [r.ok, d]; }); })
+        .then(function (x) {
+          if (!x[0]) throw new Error((x[1] && x[1].detail) || "Something went wrong. Please try again.");
+          msg.textContent = "Almost done! Check your email and tap the link to confirm. Your checklist comes right after.";
+          f.reset();
+        })
+        .catch(function (err) { msg.textContent = err.message || "Something went wrong. Please try again."; })
+        .finally(function () { btn.disabled = false; });
+    });
+  })();
+  </script>
+
+  <footer>
+    &copy; 2026 CashCow. All rights reserved. · <a href="terms.html" style="color:inherit;">Terms of Service</a><br><span style="font-size:13px;">CashCow · 539 W Commerce St P.O. 5082 Dallas TX 75208 · <a href="mailto:hello@cashcowai.online" style="color:inherit;">hello@cashcowai.online</a></span><br><span style="font-size:12px; opacity:0.7;">Built with Claude</span>
+  </footer>
+
+  <script src="receptionist.js" defer></script>
+</body>
+</html>
