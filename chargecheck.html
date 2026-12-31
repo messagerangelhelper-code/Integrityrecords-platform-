@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChargeCheck: Is Your Phone Charging Fast? Free Test | CashCow</title>
+  <meta name="description" content="Free phone charging speed test. Plug in, tap Start, and see in 3 minutes if your charger and cable are slow, normal or fast. Compare all your chargers. Works in Chrome on Android." />
+  <link rel="canonical" href="https://cashcowai.online/chargecheck.html" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+  <meta property="og:title" content="ChargeCheck: Is Your Phone Charging Fast?" />
+  <meta property="og:description" content="Free 3-minute charging speed test. Find out which of your chargers and cables are slowing you down." />
+  <meta property="og:url" content="https://cashcowai.online/chargecheck.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://cashcowai.online/img/cashcow-logo-1200.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ChargeCheck", "url": "https://cashcowai.online/chargecheck.html", "description": "Free phone charging speed test that grades your charger and cable as slow, normal or fast.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android (Chrome)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "CashCow", "url": "https://cashcowai.online/"}}</script>
+  <style>
+    .cc-box{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);max-width:520px;margin:18px 0}
+    .cc-now{display:flex;align-items:center;gap:16px}
+    .cc-batt{font-size:44px;font-weight:800;line-height:1}
+    .cc-state{font-weight:700}
+    .cc-bar{height:12px;border-radius:8px;background:#e9e6dd;overflow:hidden;margin:14px 0}
+    .cc-bar i{display:block;height:100%;width:0;background:#3C3489;transition:width .5s}
+    .cc-grade{font-size:30px;font-weight:800;margin:6px 0}
+    .cc-input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #ccc;font-size:16px;margin:8px 0 12px}
+    .cc-btns{display:flex;gap:10px;flex-wrap:wrap}
+    .cc-btns .btn{min-height:48px}
+    .cc-list{list-style:none;padding:0;margin:0}
+    .cc-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+    .cc-del{background:none;border:0;color:#999;font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
+    .cc-warn{background:#fff4dc;border-radius:12px;padding:12px 14px;font-weight:600}
+    .cc-hide{display:none}
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="brand"><img src="img/cashcow-email-icon.png" alt="" width="40" height="40" />Cash<span>Cow</span></a>
+    <div class="links">
+      <a href="index.html#products" class="active" aria-current="page">Apps</a>
+      <a href="community.html">Community</a>
+      <a href="hire.html">Hire Me</a>
+      <a href="about.html">About</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <a href="index.html#products" class="back-link">&larr; All apps</a>
+    <h1>⚡ ChargeCheck</h1>
+    <p>Is your phone charging as fast as it should? Plug in, tap Start, and find out in 3 minutes. Free.</p>
+  </div>
+
+  <div class="content-block">
+    <div id="ccUnsupported" class="cc-warn cc-hide">
+      This phone or browser doesn't share battery info with websites. Open this page in <strong>Chrome on an Android phone</strong>. iPhones and Safari block it.
+    </div>
+
+    <div id="ccApp" class="cc-hide">
+      <div class="cc-box">
+        <div class="cc-now">
+          <div class="cc-batt" id="ccLevel">--%</div>
+          <div><div class="cc-state" id="ccState">Checking…</div><div id="ccHint" style="opacity:.75"></div></div>
+        </div>
+      </div>
+
+      <div class="cc-box" id="ccTestBox">
+        <h2 style="margin-top:0">Test a charger</h2>
+        <label for="ccName"><strong>Which charger and cable?</strong></label>
+        <input id="ccName" class="cc-input" maxlength="40" placeholder="Example: Wall charger + white cable" />
+        <div class="cc-btns">
+          <button class="btn" id="ccStart">Start 3-minute test</button>
+          <button class="btn btn-gold cc-hide" id="ccStop">Stop</button>
+        </div>
+        <div class="cc-bar"><i id="ccProg"></i></div>
+        <div id="ccMsg" role="status" style="font-weight:600"></div>
+      </div>
+
+      <div class="cc-box cc-hide" id="ccResultBox">
+        <div style="opacity:.75" id="ccResultName"></div>
+        <div class="cc-grade" id="ccGrade"></div>
+        <div id="ccRate" style="font-weight:600"></div>
+        <ul class="feature-list" id="ccTips"></ul>
+      </div>
+
+      <div class="cc-box cc-hide" id="ccCompareBox">
+        <h2 style="margin-top:0">Your chargers, fastest first</h2>
+        <ul class="cc-list" id="ccList"></ul>
+      </div>
+    </div>
+
+    <h2>How it works</h2>
+    <ul class="feature-list">
+      <li><strong>Plug in</strong> the charger and cable you want to test. For the most accurate result, start below 80% battery.</li>
+      <li><strong>Tap Start.</strong> ChargeCheck watches how fast your battery percentage climbs for 3 minutes.</li>
+      <li><strong>Get a grade:</strong> 🐢 Slow, 👍 Normal or ⚡ Fast, plus tips to speed things up.</li>
+      <li><strong>Compare</strong> every charger and cable in your house so you know which ones to keep.</li>
+    </ul>
+    <p style="opacity:.75">Your results stay on your phone. Nothing is sent to us.</p>
+  </div>
+
+  <div class="hire-section">
+    <h2>More simple apps from CashCow</h2>
+    <p>Apps that solve everyday problems in a few taps.</p>
+    <a href="index.html#products" class="btn btn-gold">See all apps</a>
+  </div>
+
+  <footer>
+    &copy; 2026 CashCow. All rights reserved. · <a href="terms.html" style="color:inherit;">Terms of Service</a><br><span style="font-size:13px;">CashCow · 539 W Commerce St P.O. 5082 Dallas TX 75208 · <a href="mailto:hello@cashcowai.online" style="color:inherit;">hello@cashcowai.online</a></span><br><span style="font-size:12px; opacity:0.7;">Built with Claude</span>
+  </footer>
+
+  <script>
+  (function () {
+    var TEST_MS = 180000, KEY = "chargecheck-results";
+    var $ = function (id) { return document.getElementById(id); };
+    var batt = null, timer = null, test = null;
+
+    function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+    function save(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {} }
+    function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+    function grade(rate) {
+      if (rate >= 2) return { icon: "⚡", label: "Fast", key: "fast" };
+      if (rate >= 1) return { icon: "👍", label: "Normal", key: "normal" };
+      return { icon: "🐢", label: "Slow", key: "slow" };
+    }
+
+    var TIPS = {
+      slow: ["Try a different cable. Worn or cheap cables are the #1 cause of slow charging.",
+             "Use a wall charger. Laptop USB ports and car chargers are much slower.",
+             "Look for a charger rated 20W or more (it says on the charger).",
+             "Turn the screen off and close games or video while charging.",
+             "If the phone feels hot, take off a thick case. Phones slow down charging when warm."],
+      normal: ["This is fine for everyday charging.",
+               "For faster charging, try a USB-C charger rated 20W or more with a fast-charging cable.",
+               "Charging is quickest between 20% and 80%. It slows down near full to protect the battery."],
+      fast: ["Great setup. Keep this charger and cable.",
+             "Charging slows down after 80% to protect your battery. That's normal."]
+    };
+
+    function renderNow() {
+      if (!batt) return;
+      var pct = Math.round(batt.level * 100);
+      $("ccLevel").textContent = pct + "%";
+      $("ccState").textContent = batt.charging ? "🔌 Charging" : "Not charging";
+      $("ccHint").textContent = batt.charging ? (pct >= 80 ? "Above 80%, charging slows down on purpose. Results may read low." : "Ready to test.")
+                                              : "Plug in a charger to start a test.";
+      $("ccStart").disabled = !batt.charging || !!test;
+    }
+
+    function renderList() {
+      var list = load().sort(function (a, b) { return b.rate - a.rate; });
+      $("ccCompareBox").classList.toggle("cc-hide", !list.length);
+      $("ccList").innerHTML = list.map(function (r) {
+        var g = grade(r.rate);
+        return '<li><span><strong>' + g.icon + ' ' + esc(r.name) + '</strong><br><span style="opacity:.75">' + g.label + ' · ' +
+               r.rate.toFixed(1) + '% per minute</span></span><button class="cc-del" data-id="' + r.id + '" aria-label="Delete">×</button></li>';
+      }).join("");
+    }
+
+    $("ccList").addEventListener("click", function (e) {
+      var id = e.target.getAttribute("data-id");
+      if (!id) return;
+      save(load().filter(function (r) { return String(r.id) !== id; }));
+      renderList();
+    });
+
+    function finish(stopped) {
+      clearInterval(timer); timer = null;
+      var t = test; test = null;
+      $("ccStop").classList.add("cc-hide");
+      $("ccProg").style.width = "0";
+      var elapsedMin = (Date.now() - t.start) / 60000;
+      var rate = null;
+      if (t.ticks.length >= 2) {
+        var span = (t.ticks[t.ticks.length - 1].at - t.ticks[0].at) / 60000;
+        if (span > 0.2) rate = (t.ticks[t.ticks.length - 1].level - t.ticks[0].level) / span;
+      }
+      if (rate === null) {
+        var gained = (batt.level - t.startLevel) * 100;
+        if (gained > 0 && elapsedMin > 0.5) rate = gained / elapsedMin;
+        else if (elapsedMin >= 2.5) rate = 0.3;     // no 1% step in 3 minutes: under ~0.4% per minute
+      }
+      renderNow();
+      if (rate === null) {
+        $("ccMsg").textContent = stopped ? "Test stopped. Let it run the full 3 minutes for a result." : "Not enough data. Please try again.";
+        return;
+      }
+      var g = grade(rate), name = t.name || "My charger";
+      $("ccMsg").textContent = "";
+      $("ccResultBox").classList.remove("cc-hide");
+      $("ccResultName").textContent = name;
+      $("ccGrade").textContent = g.icon + " " + g.label;
+      $("ccRate").textContent = "About " + rate.toFixed(1) + "% per minute (about " +
+        (rate > 0 ? Math.round(100 / rate) : "—") + " minutes for a full charge at this speed).";
+      $("ccTips").innerHTML = TIPS[g.key].map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+      var list = load(); list.push({ id: Date.now(), name: name, rate: Math.round(rate * 10) / 10 });
+      save(list); renderList();
+      $("ccResultBox").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    $("ccStart").addEventListener("click", function () {
+      if (!batt || !batt.charging) return;
+      test = { start: Date.now(), startLevel: batt.level, last: Math.round(batt.level * 100), ticks: [], name: $("ccName").value.trim() };
+      $("ccStart").disabled = true; $("ccStop").classList.remove("cc-hide");
+      $("ccResultBox").classList.add("cc-hide");
+      $("ccMsg").textContent = "Testing… keep the phone plugged in.";
+      timer = setInterval(function () {
+        var p = Math.min(1, (Date.now() - test.start) / TEST_MS);
+        $("ccProg").style.width = (p * 100) + "%";
+        var left = Math.ceil((TEST_MS - (Date.now() - test.start)) / 1000);
+        if (left > 0) $("ccMsg").textContent = "Testing… keep the phone plugged in. " + Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2) + " left";
+        if (!batt.charging) { clearInterval(timer); timer = null; test = null; $("ccStop").classList.add("cc-hide");
+          $("ccProg").style.width = "0"; $("ccMsg").textContent = "The charger was unplugged, so the test stopped."; renderNow(); return; }
+        if (p >= 1) finish(false);
+      }, 1000);
+    });
+    $("ccStop").addEventListener("click", function () { if (test) finish(true); });
+
+    function onLevel() {
+      if (test) {
+        var pct = Math.round(batt.level * 100);
+        if (pct !== test.last) { test.ticks.push({ at: Date.now(), level: pct }); test.last = pct; }
+      }
+      renderNow();
+    }
+
+    if (!navigator.getBattery) { $("ccUnsupported").classList.remove("cc-hide"); return; }
+    navigator.getBattery().then(function (b) {
+      batt = b;
+      $("ccApp").classList.remove("cc-hide");
+      b.addEventListener("levelchange", onLevel);
+      b.addEventListener("chargingchange", renderNow);
+      renderNow(); renderList();
+    }).catch(function () { $("ccUnsupported").classList.remove("cc-hide"); });
+  })();
+  </script>
+  <script src="receptionist.js" defer></script>
+</body>
+</html>
